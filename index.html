@@ -805,6 +805,8 @@
   setTimeout(dismissSplash, 4200);
 </script>
 <header>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="rain" id="rain" aria-hidden="true"></div>
   <!-- Admin access - small subtle dot, top right -->
   <div onclick="adminTap()" style="position:absolute;top:14px;right:14px;width:14px;height:14px;border-radius:50%;background:#1a1a1a;border:1px solid #333333;z-index:100;cursor:pointer"></div>
   <div class="eyebrow">A Book of Perspective</div>
@@ -5056,7 +5058,7 @@
         const isCG = groupName === 'Career Guide';
         const secArrow = isCG ? '&#8599;' : (secCollapsed ? '&#9660;' : '&#9650;');
         const safeSec = groupName.replace(/'/g, "\'");
-        html += '<tr onclick="' + (isCG ? 'openCareerGuide()' : 'toggleSection(\'' + safeSec + '\')') + '" style="cursor:pointer;-webkit-tap-highlight-color:transparent"><td colspan="3" style="background:#000000;color:#ffffff;padding:14px 16px;font-size:12px;letter-spacing:5px;text-transform:uppercase;text-align:center;border-top:2px solid #ffffff;border-bottom:2px solid #ffffff;user-select:none">'
+        html += '<tr class="sec-div sec-' + groupName.toLowerCase().replace(/[^a-z]+/g,'') + '" onclick="' + (isCG ? 'openCareerGuide()' : 'toggleSection(\'' + safeSec + '\')') + '" style="cursor:pointer;-webkit-tap-highlight-color:transparent"><td colspan="3" style="background:#000000;color:#ffffff;padding:14px 16px;font-size:12px;letter-spacing:5px;text-transform:uppercase;text-align:center;border-top:2px solid #ffffff;border-bottom:2px solid #ffffff;user-select:none">'
               + '<span style="margin-right:10px;font-size:10px;opacity:0.7">' + secArrow + '</span>'
               + escHtml(groupName)
               + '<span style="margin-left:10px;font-size:10px;opacity:0.7">' + secArrow + '</span>'
@@ -8516,5 +8518,59 @@
   }
 </script>
 
+
+<style id="vibe">
+  /* ===== Opening-page colour & motion (additive; honours reduced-motion) ===== */
+  :root{--gold:#ffd54a;--emerald:#2ee59d;--cyan:#38d9ff;--violet:#a78bfa;--rose:#ff5e8a;--amber:#ff9d3c}
+  header{background:radial-gradient(120% 90% at 50% 0%,#14102b 0%,#05060f 55%,#000 100%)!important}
+  header>*:not(.aurora):not(.rain){position:relative;z-index:2}
+  .aurora{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+  .aurora i{position:absolute;width:55vw;max-width:520px;height:55vw;max-height:520px;border-radius:50%;filter:blur(70px);opacity:.3;will-change:transform}
+  .aurora i:nth-child(1){background:var(--violet);left:-8%;top:-40%;animation:drift1 14s ease-in-out infinite alternate}
+  .aurora i:nth-child(2){background:var(--emerald);right:-10%;top:-30%;opacity:.28;animation:drift2 17s ease-in-out infinite alternate}
+  .aurora i:nth-child(3){background:var(--amber);left:30%;top:20%;opacity:.2;animation:drift3 20s ease-in-out infinite alternate}
+  @keyframes drift1{to{transform:translate(18vw,10%) scale(1.25)}}
+  @keyframes drift2{to{transform:translate(-20vw,18%) scale(.85)}}
+  @keyframes drift3{to{transform:translate(-14vw,-12%) scale(1.3)}}
+  .rain{position:absolute;inset:0;overflow:hidden;z-index:1;pointer-events:none}
+  .rain b{position:absolute;bottom:-40px;font-weight:normal;opacity:0;animation:floatUp linear infinite;will-change:transform,opacity}
+  @keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.4}80%{opacity:.18}100%{transform:translateY(-420px) rotate(25deg);opacity:0}}
+  header .eyebrow{color:var(--gold)!important;text-shadow:0 0 14px rgba(255,213,74,.55);animation:fadeUp .9s .1s both}
+  header h1{background:linear-gradient(100deg,#fff 0%,var(--gold) 22%,#fff 40%,var(--emerald) 62%,var(--cyan) 80%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important;animation:fadeUp .9s .25s both,shimmer 7s linear 1.2s infinite;filter:drop-shadow(0 0 18px rgba(120,160,255,.28))}
+  @keyframes shimmer{to{background-position:-250% 0}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  header .subtitle{animation:fadeUp .9s .45s both}
+  header .subtitle+div,header #elon-live-banner{animation:fadeUp .9s .6s both}
+  #elon-live-banner{color:var(--emerald)!important;text-shadow:0 0 12px rgba(46,229,157,.35)}
+  #elon-live-banner span{color:var(--gold)}
+  #reveal-strip{animation:fadeUp .9s .75s both,stripGlow 3.2s ease-in-out 1.7s infinite;border-color:var(--violet)!important;background:linear-gradient(135deg,rgba(40,20,80,.85),rgba(0,0,0,.92))!important}
+  #reveal-strip:hover{transform:translateY(-1px)}
+  #reveal-question>div:first-child{animation:bob 2.6s ease-in-out infinite}
+  @keyframes stripGlow{0%,100%{box-shadow:0 0 0 rgba(167,139,250,0),0 0 16px rgba(167,139,250,.25)}50%{box-shadow:0 0 22px rgba(255,213,74,.45),0 0 44px rgba(167,139,250,.35)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  /* section banners: one colour each */
+  tr.sec-div td{position:relative;transition:letter-spacing .25s ease,background .25s ease,text-shadow .25s ease;background:linear-gradient(90deg,rgba(255,255,255,.0),rgba(255,255,255,.04),rgba(255,255,255,0))!important}
+  tr.sec-div:hover td{letter-spacing:6px!important}
+  tr.sec-div td::before{content:"";position:absolute;left:0;top:18%;bottom:18%;width:4px;border-radius:3px;background:var(--c);box-shadow:0 0 14px var(--c)}
+  tr.sec-div td{color:var(--c)!important;text-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent)}
+  tr.sec-individualwealth{--c:var(--gold)} tr.sec-globalperspective{--c:var(--emerald)} tr.sec-careerguide{--c:var(--cyan)} tr.sec-politics{--c:var(--rose)} tr.sec-religion{--c:var(--violet)}
+  tr.sec-div:hover td{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,transparent),transparent)!important}
+  @media (prefers-reduced-motion:reduce){.aurora i,.rain b,header h1,#reveal-strip,#reveal-question>div:first-child{animation:none!important}.rain{display:none}header h1{background-position:0 0}}
+  /* splash */
+  #splash-screen{background:radial-gradient(70% 60% at 50% 45%,#1b1442 0%,#07061a 60%,#000 100%)!important}
+  #s-closed>div{animation:bookGlow 2.2s ease-in-out infinite}
+  @keyframes bookGlow{0%,100%{filter:drop-shadow(0 0 14px rgba(167,139,250,.35))}50%{filter:drop-shadow(0 0 34px rgba(255,213,74,.6))}}
+  #s-open{filter:drop-shadow(0 0 30px rgba(120,140,255,.25))}
+</style>
+<script>
+(function(){
+  var r=document.getElementById('rain');if(!r)return;
+  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
+  var cols=['#ffd54a','#2ee59d','#38d9ff','#a78bfa','#ff9d3c'],n=window.innerWidth<600?10:18;
+  for(var i=0;i<n;i++){var b=document.createElement('b');b.textContent=(i%5===0)?'$$$':'$';
+    b.style.left=(Math.random()*96)+'%';b.style.fontSize=(14+Math.random()*22)+'px';b.style.color=cols[i%cols.length];
+    b.style.animationDuration=(9+Math.random()*10)+'s';b.style.animationDelay=(-Math.random()*14)+'s';r.appendChild(b);}
+})();
+</script>
 </body>
 </html>
