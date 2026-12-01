@@ -8537,7 +8537,6 @@
     'helen mirren':        { wealth: 100,    note: 'Film · TV · UK · Dame Helen · James Bond M · The Queen · Public net worth estimate, not audited', url: 'https://en.wikipedia.org/wiki/Helen_Mirren' },
     'ian mckellen':        { wealth: 60,     note: 'Film · TV · UK · Sir Ian · Gandalf · Magneto · Public net worth estimate, not audited', url: 'https://en.wikipedia.org/wiki/Ian_Mckellen' },
     'anthony hopkins':     { wealth: 160,    note: 'Film · UK · Sir Anthony Hopkins · Silence of the Lambs · Public net worth estimate, not audited', url: 'https://en.wikipedia.org/wiki/Anthony_Hopkins' },
-    'michael caine':       { wealth: 75,     note: 'Historical · Film · UK · Sir Michael Caine · Italian Job · Alfie · The Dark Knight trilogy · Two Oscars · Died 1 December 2026 aged 93 · Public net worth estimate, not audited', url: 'https://en.wikipedia.org/wiki/Michael_Caine' },
     'daniel craig':        { wealth: 160,    note: 'Film · TV · UK · James Bond · 007 · Casino Royale · No Time to Die · Public net worth estimate, not audited', url: 'https://en.wikipedia.org/wiki/Daniel_Craig' },
     'pierce brosnan':      { wealth: 200,    note: 'Film · TV · Ireland · James Bond · GoldenEye · Mamma Mia · Public net worth estimate, not audited', url: 'https://en.wikipedia.org/wiki/Pierce_Brosnan' },
     'hugh grant':          { wealth: 150,    note: 'Film · TV · UK · Notting Hill · Four Weddings · Bridget Jones · Rom-com king · Public net worth estimate, not audited', url: 'https://en.wikipedia.org/wiki/Hugh_Grant' },
@@ -10079,6 +10078,7 @@
     'robert redford':      { wealth: 200,    note: 'Historical · Film · USA · Butch Cassidy · Sundance Film Festival founder · Director · Oscar winner · Died 2025 aged 88', url: 'https://en.wikipedia.org/wiki/Robert_Redford' },
     'diane keaton':        { wealth: 100,    note: 'Historical · Film · USA · Annie Hall · The Godfather · Oscar winner · Died 2025 aged 79', url: 'https://en.wikipedia.org/wiki/Diane_Keaton' },
     'chuck norris':        { wealth: 70,     note: 'Historical · Film · USA · Walker Texas Ranger · Missing in Action · Martial arts champion · Died Mar 2026 aged 86', url: 'https://en.wikipedia.org/wiki/Chuck_Norris' },
+    'michael caine':       { wealth: 75,     note: 'Historical · Film · UK · Sir Michael Caine · Italian Job · Alfie · The Dark Knight trilogy · Two Oscars · Died 1 December 2026 aged 93 · Public net worth estimate, not audited', url: 'https://en.wikipedia.org/wiki/Michael_Caine' },
 
     // Scientists & Inventors
     '_sub_hist_scientists': { _subgroup: 'Scientists & Inventors' },

@@ -224,7 +224,7 @@
   // Map the first word of a note to a quiz section.
   var MERGE = {'Film':'Film & TV','Film & TV':'Film & TV','TV':'Film & TV','Tech':'Tech & Business','Business':'Tech & Business','Tech & Business':'Tech & Business','Finance':'Tech & Business',
     'Royalty':'Royalty & Politics','Royalty & Politics':'Royalty & Politics','Real Estate':'Property & Land','Property':'Property & Land','Institution':'Institutions',
-    'Perfume':'Fashion & Beauty','Beauty':'Fashion & Beauty','Fashion':'Fashion & Beauty','Horse':'Horse Racing','Science':'Science & Innovation','Nation':'Nations & Natural Wealth',
+    'Perfume':'Fashion & Beauty','Beauty':'Fashion & Beauty','Fashion':'Fashion & Beauty','Horse':'Sport: Horse Racing','Science':'Science & Innovation','Nation':'Nations & Natural Wealth',
     'Top 20':'Billionaires','Billionaire':'Billionaires','Author':'Authors','Corporate':'Corporate Wealth','Country':'Countries','Sovereign Wealth Fund':'Sovereign Wealth Funds',
     'Artist':'Artists','Defence':'Defence & Military','Nuclear':'Defence & Military','Transport':'Transport','Politics':'Politics','Religion':'Religion','Music':'Music','YouTube':'YouTube & Streaming','Comedy':'Comedy','Football':'Football','Infamous':'Infamous','Historical':'Historical','Net Zero':'Net Zero','National Debt':'National Debt','Media':'Media'};
   var VERB = {'Legends (In Memoriam)':'has the biggest estate or legacy value','Billionaires':'is the richest','Corporate Wealth':'has the biggest market value','Countries':'has the biggest economy (GDP)','National Debt':'owes the most','Sovereign Wealth Funds':'holds the most money','Defence & Military':'is the biggest figure','Net Zero':'is the biggest figure','Transport':'is the biggest figure'};
@@ -251,6 +251,17 @@
   var LEG = 'Legends (In Memoriam)';
   var LEG_OK = /^(Sport: |Football$|Music$|Film & TV$|Comedy$|Authors$|YouTube)/;
   var SEP = ' \u203a ';
+  // The book names some sports twice (Baseball and MLB, Basketball and NBA...). The quiz treats each pair as one sport.
+  var SPORT_ALIAS = {MLB:'Baseball', NBA:'Basketball', NFL:'American Football', NHL:'Ice Hockey', 'NASCAR Teams':'NASCAR', 'IndyCar Teams':'IndyCar', 'WRC Teams':'WRC', 'WRC Rally':'WRC'};
+  // Sport is one group in the book: Football and Aussie Rules sit inside it, not beside it.
+  function friendly(k){
+    if (k === 'Sport: Other') return 'Sport \u203a Other sports';
+    if (/^Sport: /.test(k)) return 'Sport \u203a ' + k.slice(7);
+    if (k === 'Football' || k.indexOf('Football' + SEP) === 0) return 'Sport \u203a ' + k;
+    return k;
+  }
+  function isSport(k){ return k === 'Football' || /^Sport: /.test(k); }
+  function topLabel(k){ return k === 'Sport: Other' ? 'Other sports' : k.replace(/^Sport: /, ''); }
   // In Legends a person is filed under the field they came from (Rugby, Music...) and then their sub-section.
   function legPath(s, e){
     var rest = [s.replace(/^Sport: /, '')].concat(e.path.slice(1));
@@ -261,8 +272,11 @@
   function pathFor(sec, curSub){
     var core = sec.replace(/^Sport: /, '').toLowerCase();
     var ps = curSub ? curSub.split(' \u2014 ') : [];
+    var fromFootball = ps.length && ps[0] === 'Football';
+    if (ps.length && SPORT_ALIAS[ps[0]] && SPORT_ALIAS[ps[0]].toLowerCase() === core && ps.length > 1) ps.shift();
+    if (ps.length && ps[0].toLowerCase().indexOf(core) === 0 && /\//.test(ps[0])) ps.shift();
     if (ps.length && (ps[0].toLowerCase() === core || ps[0].toLowerCase().indexOf(core) === 0 && core.length > 3 && ps.length > 1)) ps.shift();
-    if (sec === 'Football' && ps.length) {
+    if (sec === 'Football' && fromFootball && ps.length) {
       var g = /Women|Lionesses/.test(ps[0]) ? 'Women\u2019s clubs' : /UEFA|World Cup|Twenty Wealthiest|Ex-Footballers|Current Stars/.test(ps[0]) ? 'Players & competitions' : 'Men\u2019s clubs';
       ps.unshift(g);
     }
@@ -294,7 +308,7 @@
         if (!/^(Music|Film|Author|Media|Comedy|TV|Sport)$/.test(parts[1] || '')) return;
         sec = LEG; dead = true;
       }
-      else if (first === 'Sport') { sec = 'Sport: ' + (/^AFLW?$/.test(parts[1] || '') ? 'Aussie Rules' : (parts[1] || 'Other')); }
+      else if (first === 'Sport') { var sp = parts[1] || 'Other'; sp = /^AFLW?$/.test(sp) ? 'Aussie Rules' : (SPORT_ALIAS[sp] || sp); sec = sp === 'Football' ? 'Football' : 'Sport: ' + sp; }
       else if (MERGE[first]) sec = MERGE[first];
       else return;
       if (!dead) dead = isDeadEntry(k, parts, curSub);
@@ -339,7 +353,7 @@
     nodes = {}; kids = {};
     Object.keys(pool).forEach(function(top){
       pool[top].forEach(function(e){
-        e.pathStr = e.path.join(SEP);
+        e.pathStr = friendly(e.path.join(SEP));
         for (var d = 2; d <= e.path.length; d++){
           var key = e.path.slice(0, d).join(SEP);
           var n = nodes[key] || (nodes[key] = {key:key, label:e.path[d-1], top:top, depth:d, list:[], names:{}});
@@ -486,7 +500,7 @@
     $('num').textContent = state.daily ? 'Today\u2019s Quiz' : 'Question ' + (state.i+1) + ' of ' + state.qs.length;
     $('sc').textContent = 'Score ' + state.score;
     $('pg').style.width = (state.i/state.qs.length*100) + '%';
-    $('qsec').textContent = q.src || q.sec;
+    $('qsec').textContent = q.src || friendly(q.sec);
     var qt = $('qtext'); qt.textContent = '';
     if (q.hl) {
       var cut = q.hl.lastIndexOf(' \u00b7 ');
@@ -527,7 +541,7 @@
     fb.appendChild(p);
     var p2 = document.createElement('p'); p2.textContent = q.kind === 'bank' ? e.note : e.note.split(' \u00b7 ').slice(0,4).join(' \u00b7 ');
     fb.appendChild(p2);
-    var p3 = document.createElement('p'); p3.className = 'srcline'; p3.textContent = 'Source: The Dollar Book \u203a ' + (q.src || q.sec); fb.appendChild(p3);
+    var p3 = document.createElement('p'); p3.className = 'srcline'; p3.textContent = 'Source: The Dollar Book \u203a ' + (q.src || friendly(q.sec)); fb.appendChild(p3);
     fb.className = 'fb';
     $('sc').textContent = 'Score ' + state.score;
     $('next').className = 'primary';
@@ -581,7 +595,7 @@
     var el = $(selId), lab = $(labId), list = kids[parentKey] || [];
     el.innerHTML = '';
     if (!list.length) { el.className = 'hidden'; lab.className = 'hint hidden'; return; }
-    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'All of ' + (nodes[parentKey] ? nodes[parentKey].label : parentKey); el.appendChild(o0);
+    var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'All of ' + (nodes[parentKey] ? nodes[parentKey].label : topLabel(parentKey)); el.appendChild(o0);
     list.forEach(function(k){ var o = document.createElement('option'); o.value = k; o.textContent = nodes[k].label + ' (' + nodes[k].list.length + ')'; el.appendChild(o); });
     el.className = ''; lab.className = 'hint';
   }
@@ -618,7 +632,7 @@
     var correct = item[2][0];
     var opts = shuffle(item[2].slice()).map(function(t){ return {label:t, sub:'', val:'', right:t === correct}; });
     var hit = nameIdx[norm(correct)];
-    return {sec:secLabel || item[0].split('|')[0], src:hit ? hit.pathStr : (secLabel || item[0].split('|')[0]), text:item[1], opts:opts, entry:{name:correct, w:0, note:item[3], sec:item[0].split('|')[0]}, kind:'bank', uid:'B'+item[1]};
+    return {sec:secLabel || item[0].split('|')[0], src:hit ? hit.pathStr : friendly(secLabel || item[0].split('|')[0]), text:item[1], opts:opts, entry:{name:correct, w:0, note:item[3], sec:item[0].split('|')[0]}, kind:'bank', uid:'B'+item[1]};
   }
   function startDaily(){
     var d = new Date(), key = d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
@@ -663,12 +677,12 @@
   function hlShow(newcat){
     $('hstreak').textContent = HL.streak;
     $('hbest').textContent = 'Best ' + HL.best;
-    $('hsec').textContent = HL.sec;
+    $('hsec').textContent = friendly(HL.sec);
     $('an').textContent = HL.cur.name; $('ac').textContent = HL.cur.clue; $('av').textContent = money(HL.cur.w);
     $('bn').textContent = HL.nxt.name; $('bc').textContent = HL.nxt.clue; $('bv').textContent = '?';
     $('ca').className = 'hlcard'; $('cb').className = 'hlcard';
     $('hask').textContent = 'Is ' + HL.nxt.name + ' higher or lower than ' + HL.cur.name + '? (' + wordFor(HL.sec) + ')';
-    $('hnew').className = newcat ? 'newcat' : 'newcat hidden'; $('hnew').textContent = newcat ? 'New category: ' + HL.sec : '';
+    $('hnew').className = newcat ? 'newcat' : 'newcat hidden'; $('hnew').textContent = newcat ? 'New category: ' + friendly(HL.sec) : '';
     $('hbtns').className = 'two'; $('hask').className = 'ask';
     $('hfb').className = 'fb hidden'; $('hnext').className = 'primary hidden'; $('hover').className = 'hidden';
     HL.locked = false;
@@ -757,7 +771,13 @@
   })();
   var sel = $('sect');
   var o = document.createElement('option'); o.value = 'all'; o.textContent = 'Everything (a mix of every section)'; sel.appendChild(o);
-  Object.keys(pool).sort().forEach(function(s){ var op = document.createElement('option'); op.value = s; op.textContent = s; sel.appendChild(op); });
+  var gs = document.createElement('optgroup'); gs.label = 'Sport';
+  var go = document.createElement('optgroup'); go.label = 'Everything else';
+  Object.keys(pool).sort(function(a,b){ return topLabel(a) < topLabel(b) ? -1 : 1; }).forEach(function(s){
+    var op = document.createElement('option'); op.value = s; op.textContent = topLabel(s);
+    (isSport(s) ? gs : go).appendChild(op);
+  });
+  sel.appendChild(gs); sel.appendChild(go);
   indexNames();
   $('sect').onchange = function(){ refreshSubs(0); };
   $('sub1').onchange = function(){ refreshSubs(1); };
