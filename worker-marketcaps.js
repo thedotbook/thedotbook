@@ -110,7 +110,8 @@ async function handleRequest(request) {
   if (action === "marketcaps") {
     // Foreign listings: Yahoo reports their market cap in the local currency,
     // so each is converted to US dollars with a live exchange rate.
-    const FOREIGN = { "BA.L": "GBP", "RHM.DE": "EUR", "7203.T": "JPY", "AIR.PA": "EUR" };
+    const FOREIGN = { "BA.L": "GBP", "RHM.DE": "EUR", "7203.T": "JPY", "AIR.PA": "EUR",
+                      "HO.PA": "EUR", "MBG.DE": "EUR", "BMW.DE": "EUR", "RR.L": "GBP", "LDO.MI": "EUR" };
     const symbols = ["RTX","LMT","NOC","GD","LHX","BA","GE","GM","F","DAL","UAL","RACE"].concat(Object.keys(FOREIGN));
     const empty = () => new Response(JSON.stringify({ caps: {} }), {
       headers: { ...cors, "Content-Type": "application/json" }

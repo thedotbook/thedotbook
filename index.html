@@ -1154,7 +1154,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=5bca555c"></script>
+<script src="data.js?v=d573aaa3"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -8226,7 +8226,9 @@
     'GD':'general dynamics defence', 'LHX':'l3harris defence', 'BA':'boeing aviation',
     'GE':'ge aerospace', 'GM':'general motors cars', 'F':'ford cars',
     'DAL':'delta airlines', 'UAL':'united airlines', 'RACE':'ferrari cars',
-    'BA.L':'bae systems defence', 'RHM.DE':'rheinmetall defence', '7203.T':'toyota cars', 'AIR.PA':'airbus aviation'
+    'BA.L':'bae systems defence', 'RHM.DE':'rheinmetall defence', '7203.T':'toyota cars', 'AIR.PA':'airbus aviation',
+    'HO.PA':'thales defence', 'MBG.DE':'mercedes cars', 'BMW.DE':'bmw cars', 'LDO.MI':'leonardo defence',
+    'RR.L':['rolls royce aviation', 'rolls-royce']
   };
   const LIVE_CAP_BASE = {};
   async function updateMarketCaps() {
@@ -8240,7 +8242,7 @@
       const caps = (data && data.caps) || {};
       let n = 0;
       Object.keys(LIVE_CAP_MAP).forEach(function(sym) {
-        const key = LIVE_CAP_MAP[sym];
+       [].concat(LIVE_CAP_MAP[sym]).forEach(function(key) {
         const entry = CELEB_DB[key];
         const live = Number(caps[sym]);
         if (!entry || !(live > 0)) return;
@@ -8250,6 +8252,7 @@
         entry.wealth = live;
         entry.note = base.note.replace(/\$[\d.,]+ ?[BT]\b(?: market (?:cap|value))?(?: \((?:about, )?[A-Za-z]+ \d{4}\))?/, formatWealth(live) + ' live') + ' · Live market cap, updates every 5 mins';
         n++;
+       });
       });
       if (n > 0) {
         console.log('Market caps updated live: ' + n + ' companies');
