@@ -8216,7 +8216,7 @@
 
   setTimeout(updateBezosZuckWealth, 4000);
   setInterval(updateBezosZuckWealth, 300000);
-  // ── LIVE MARKET CAPS (US defence, cars, aviation) ───────
+  // ── LIVE MARKET CAPS (US and major foreign defence, cars, aviation) ───────
   // Uses the Worker's 'marketcaps' action. Every value is sanity-checked
   // against the stored static figure (must be within 0.4x to 2.5x) and is
   // ignored otherwise, so a bad feed can never corrupt the Book. If the
@@ -8225,7 +8225,8 @@
     'RTX':'rtx defence', 'LMT':'lockheed martin defence', 'NOC':'northrop grumman defence',
     'GD':'general dynamics defence', 'LHX':'l3harris defence', 'BA':'boeing aviation',
     'GE':'ge aerospace', 'GM':'general motors cars', 'F':'ford cars',
-    'DAL':'delta airlines', 'UAL':'united airlines', 'RACE':'ferrari cars'
+    'DAL':'delta airlines', 'UAL':'united airlines', 'RACE':'ferrari cars',
+    'BA.L':'bae systems defence', 'RHM.DE':'rheinmetall defence', '7203.T':'toyota cars', 'AIR.PA':'airbus aviation'
   };
   const LIVE_CAP_BASE = {};
   async function updateMarketCaps() {
