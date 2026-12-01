@@ -1154,7 +1154,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=ffbec7a4"></script>
+<script src="data.js?v=5bca555c"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -8216,6 +8216,51 @@
 
   setTimeout(updateBezosZuckWealth, 4000);
   setInterval(updateBezosZuckWealth, 300000);
+  // ── LIVE MARKET CAPS (US defence, cars, aviation) ───────
+  // Uses the Worker's 'marketcaps' action. Every value is sanity-checked
+  // against the stored static figure (must be within 0.4x to 2.5x) and is
+  // ignored otherwise, so a bad feed can never corrupt the Book. If the
+  // Worker has not been updated or Yahoo is down, static figures stay.
+  const LIVE_CAP_MAP = {
+    'RTX':'rtx defence', 'LMT':'lockheed martin defence', 'NOC':'northrop grumman defence',
+    'GD':'general dynamics defence', 'LHX':'l3harris defence', 'BA':'boeing aviation',
+    'GE':'ge aerospace', 'GM':'general motors cars', 'F':'ford cars',
+    'DAL':'delta airlines', 'UAL':'united airlines', 'RACE':'ferrari cars'
+  };
+  const LIVE_CAP_BASE = {};
+  async function updateMarketCaps() {
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'marketcaps' })
+      });
+      const data = await res.json();
+      const caps = (data && data.caps) || {};
+      let n = 0;
+      Object.keys(LIVE_CAP_MAP).forEach(function(sym) {
+        const key = LIVE_CAP_MAP[sym];
+        const entry = CELEB_DB[key];
+        const live = Number(caps[sym]);
+        if (!entry || !(live > 0)) return;
+        if (!LIVE_CAP_BASE[key]) LIVE_CAP_BASE[key] = { wealth: entry.wealth, note: entry.note };
+        const base = LIVE_CAP_BASE[key];
+        if (live < base.wealth * 0.4 || live > base.wealth * 2.5) return;
+        entry.wealth = live;
+        entry.note = base.note.replace(/\$[\d.,]+ ?[BT]\b(?: market (?:cap|value))?(?: \((?:about, )?[A-Za-z]+ \d{4}\))?/, formatWealth(live) + ' live') + ' · Live market cap, updates every 5 mins';
+        n++;
+      });
+      if (n > 0) {
+        console.log('Market caps updated live: ' + n + ' companies');
+        try { renderTable(); } catch (e) { console.log('Market caps updated but table re-render failed: ' + e.message); }
+      }
+    } catch(e) {
+      console.log('Live market caps unavailable — using static figures');
+    }
+  }
+  setTimeout(updateMarketCaps, 6000);
+  setInterval(updateMarketCaps, 300000);
+  // ── END LIVE MARKET CAPS ─────────────────────────────────
   // ── END BEZOS & ZUCKERBERG LIVE TRACKER ─────────────────
 
   // ── END LIVE TRACKER ────────────────────────────────────
