@@ -783,8 +783,13 @@
 </style>
 
 <script>
+  // Show the book animation once per visit; later page loads in the same session go straight to the front page.
+  // Book animation switched off: go straight to the front page. To bring it back, set splashSeen to false and remove the display:none rule on #splash-screen.
+  var splashSeen = true;
+  if (splashSeen) { var _sp = document.getElementById('splash-screen'); if (_sp) _sp.remove(); }
   function dismissSplash() {
     const s = document.getElementById('splash-screen');
+    if (!s) return;
     s.style.opacity = '0';
     s.style.pointerEvents = 'none';
     setTimeout(() => s.remove(), 800);
@@ -792,7 +797,7 @@
 
 
   // After 2.5s holding on closed book — open it
-  setTimeout(() => {
+  if (!splashSeen) setTimeout(() => {
     document.getElementById('s-closed').style.opacity = '0';
     setTimeout(() => document.getElementById('s-closed').style.display = 'none', 600);
     document.getElementById('s-open').style.opacity = '1';
@@ -802,7 +807,7 @@
     setTimeout(() => { document.getElementById('right-txt').style.opacity = '1'; }, 1800);
   }, 1700);
 
-  setTimeout(dismissSplash, 4200);
+  if (!splashSeen) setTimeout(dismissSplash, 4200);
 </script>
 <header>
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1095,7 +1100,9 @@
             <option value="Net Zero">Net Zero</option>
             <option value="Royalty & Politics">Royalty &amp; Politics</option>
             <option value="Sport">Sport</option>
+            <option value="Tax Paid">Tax Paid</option>
             <option value="Tech & Business">Tech &amp; Business</option>
+            <option value="Gaming">Gaming</option>
             <option value="YouTube & Streaming">YouTube &amp; Streaming</option>
             <option value="__new__">+ New Category...</option>
           </select>
@@ -1154,7 +1161,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=5ba19456"></script>
+<script src="data.js?v=19925333"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -3134,7 +3141,7 @@
   // Strip club/team/context suffixes from a raw key before displaying it as a
   // name, so e.g. 'lewis dunk brighton' shows as "Lewis Dunk", not "Lewis Dunk
   // Brighton" — used everywhere a display name gets built from a raw key.
-  const NAME_SUFFIX_PATTERN = /\s(top20|estate|infamous|club|artist|billionaire|architect|composer|manager|wrestler|painter|designer|science|economist|engineer|worldcup|mancity|arsenal|chelsea|liverpool|brighton|everton|fulham|forest|villa|palace|spurs|westham|hull|coventry|leicester|sunderland|newcastle|ipswich|bournemouth|brentford|manutd|afl|aflw|aus|bbl|plowner|ftowner|nflowner|nbaowner|mlbowner|nhlowner|f1owner|ucl|nlg|warside|warlife|warwin|iplowner|ausowner|mgpowner|wrcowner|indyowner|nascarowner|cycowner)$/i;
+  const NAME_SUFFIX_PATTERN = /\s(taxpaid|top20|estate|infamous|club|artist|billionaire|architect|composer|manager|wrestler|painter|designer|science|economist|engineer|worldcup|mancity|arsenal|chelsea|liverpool|brighton|everton|fulham|forest|villa|palace|spurs|westham|hull|coventry|leicester|sunderland|newcastle|ipswich|bournemouth|brentford|manutd|afl|aflw|aus|bbl|plowner|ftowner|nflowner|nbaowner|mlbowner|nhlowner|f1owner|ucl|nlg|warside|warlife|warwin|iplowner|ausowner|mgpowner|wrcowner|indyowner|nascarowner|cycowner)$/i;
   // Strip the internal 'swf ' key prefix (needed only to keep multiple funds
   // per country unique in CELEB_DB, e.g. 'swf usa alaska', 'swf china safe')
   // before displaying/sorting — otherwise every Sovereign Wealth Fund entry
@@ -4238,6 +4245,8 @@
       const faith = parts[2] || 'Other';
       return 'Religion — ' + faith;
     }
+    if (n.startsWith('gaming ·')) return 'Gaming';
+    if (n.startsWith('tax ·')) return 'Tax Paid';
     if (n.startsWith('corporate ·')) return 'Corporate Wealth';
     if (n.includes('defence ·') || n.includes('· defence') || n.includes('military ·') || n.includes('· military') || n.includes('nuclear ·') || n.includes('· nuclear') || n.includes('weapons ·') || n.includes('munitions ·')) return 'Defence & Military';
     if (n.includes('fashion ·') || n.includes('· fashion') || n.includes('beauty ·') || n.includes('· beauty') || n.includes('perfume ·') || n.includes('· perfume') || n.includes('cosmetics ·') || n.includes('luxury fashion') || n.includes('clothing ·') || n.includes('· clothing')) return 'Fashion & Beauty';
@@ -4330,9 +4339,9 @@
   let GROUP_ORDER = [
     'My Own Entries',
     'Individual Wealth',
-    'The Twenty Wealthiest People on Earth', 'Global Billionaires', 'Film & TV', 'Authors', 'Historical', 'Music', 'Sport', 'Womens Super League', 'Tech & Business', 'YouTube & Streaming', 'Artists', 'Scientists', 'Infamous',
+    'The Twenty Wealthiest People on Earth', 'Global Billionaires', 'Film & TV', 'Authors', 'Historical', 'Music', 'Sport', 'Womens Super League', 'Tech & Business', 'YouTube & Streaming', 'Gaming', 'Artists', 'Scientists', 'Infamous',
     'Global Perspective',
-    'Nations & Natural Wealth', 'Sovereign Wealth Funds', 'Corporate Wealth', 'Property & Land', 'Net Zero', 'Countries of the World', 'Science & Innovation', 'National Debt', 'Transport', 'Fashion & Beauty', 'Defence & Military', 'Institutions', 'Royalty & Politics',
+    'Nations & Natural Wealth', 'Sovereign Wealth Funds', 'Corporate Wealth', 'Tax Paid', 'Property & Land', 'Net Zero', 'Countries of the World', 'Science & Innovation', 'National Debt', 'Transport', 'Fashion & Beauty', 'Defence & Military', 'Institutions', 'Royalty & Politics',
     'Career Guide',
     'Career Guide — Healthcare & Medicine', 'Career Guide — Skilled Trades', 'Career Guide — Education', 'Career Guide — Law & Finance', 'Career Guide — Technology', 'Career Guide — Business & Management', 'Career Guide — Design & Construction', 'Career Guide — Creative & Hospitality', 'Career Guide — Transport & Logistics', 'Career Guide — Emergency & Public Services', 'Career Guide — Armed Forces', 'Career Guide — Agriculture & Public Services', 'Career Guide — Realistic Professional Sport', 'Career Guide — Realistic Creative Arts', 'Career Guide — Tax',
     'Politics',
@@ -7465,6 +7474,8 @@
     "Womens Super League": ['Football — Womens Super League 2026-27','Football — Arsenal Women (The Gunners)','Football — Chelsea Women (The Blues)','Football — Manchester City Women (The Citizens)','Football — Manchester United Women (The Red Devils)','Football — Liverpool Women (The Reds)','Football — Tottenham Hotspur Women (Spurs)','Football — Aston Villa Women (The Villans)','Football — West Ham United Women (The Hammers)','Football — Everton Women (The Toffees)','Football — London City Lionesses','Football — Brighton & Hove Albion Women (The Seagulls)','Football — Birmingham City Women (The Blues)','Football — Crystal Palace Women (The Eagles)','Football — Charlton Athletic Women (The Addicks)'],
     'Sport': ['Football — Current Stars','Football — Ex-Footballers & Personalities','Football — UEFA Champions League 2026-27','Football — Premier League 2025-26','Football — Manchester United FC (The Red Devils · Old Trafford)','Football — Manchester City FC (The Citizens · Etihad Stadium)','Football — Liverpool FC (The Reds · Anfield)','Football — Arsenal FC (The Gunners · Emirates Stadium)','Football — Chelsea FC (The Blues · Stamford Bridge)','Football — Tottenham Hotspur FC (Spurs · Tottenham Hotspur Stadium)','Football — Aston Villa FC (The Villans · Villa Park)','Football — Newcastle United FC (The Magpies · St James’ Park)','Football — West Ham United FC','Football — Everton FC (The Toffees · Hill Dickinson Stadium)','Football — Brighton & Hove Albion (The Seagulls · American Express Stadium)','Football — Crystal Palace FC (The Eagles · Selhurst Park)','Football — Fulham FC (The Cottagers · Craven Cottage)','Football — AFC Bournemouth (The Cherries · Vitality Stadium)','Football — Nottingham Forest FC (The Tricky Trees · City Ground)','Football — Brentford FC (The Bees · Gtech Community Stadium)','Football — Coventry City FC (The Sky Blues · Coventry Building Society Arena)','Football — Hull City AFC (The Tigers · MKM Stadium)','Football — Ipswich Town FC (The Tractor Boys · Portman Road)','Football — Leicester City FC','Football — Sunderland AFC (The Black Cats · Stadium of Light)','Football — World Cup Players 2026','American Football / NFL','Athletics','Badminton','Baseball / MLB','Basketball','Boxing','Cricket','Cycling','Darts','F1 & Motorsport','Field Hockey','Golf','Horse Racing — Legends','Horse Racing — Stud Farms','Horse Racing — Trainers (Flat)','Horse Racing — Trainers (National Hunt)','Horse Racing — Jockeys (Flat)','Horse Racing — Jockeys (National Hunt)','Horse Racing — Jockeys (Flat) — Career Winnings','Horse Racing — Jockeys (National Hunt) — Career Winnings','Horse Racing — Horses (Flat) — Highest Purchase Price','Horse Racing — Horses (National Hunt) — Highest Purchase Price','Horse Racing — Horses (Flat) — Highest Winnings','Horse Racing — Horses (National Hunt) — Highest Winnings','Ice Hockey / NHL','Team Owners — Premier League','Team Owners — Other Football','Team Owners — NFL','Team Owners — NBA','Team Owners — MLB','Team Owners — NHL','Team Owners — F1 & Motorsport','Team Owners — IPL','Team Owners — Australian Sport','Team Owners — MotoGP','Team Owners — World Rally','Team Owners — IndyCar','Team Owners — NASCAR','Team Owners — Cycling','Rugby','Snooker','Swimming','Table Tennis','Tennis','Volleyball','WWE & Wrestling'],
     'Tech & Business': ['Tech Founders & CEOs','Dragons & Entrepreneurs','Female Founders','News & Media','Fashion','Automotive','Global Billionaires — Beyond The Top 20','Authors'],
+    'Tax Paid': ['Tax Paid — Companies','Tax Paid — People (UK Sunday Times Tax List)','Tax Paid — Employee Tax (US estimate)','Tax Paid — Total Tax Contribution (company reported)'],
+    'Gaming': ['Gaming — Franchises','Gaming — Studios & Publishers'],
     'YouTube & Streaming': ['Top Earners','Gaming','Comedy','Lifestyle','Cars & Motoring']
   };
 
@@ -8465,7 +8476,7 @@
     let bestMatchLength = 0;
     let bestFuzzyMatch = null;
     let bestFuzzyDistance = Infinity;
-    const suffixPattern = /\s(top20|estate|infamous|club|artist|billionaire|architect|composer|manager|wrestler|painter|designer|science|economist|engineer|worldcup|mancity|arsenal|chelsea|liverpool|brighton|everton|fulham|forest|villa|palace|spurs|westham|hull|coventry|leicester|sunderland|newcastle|ipswich|bournemouth|brentford|manutd|afl|aflw|aus|bbl|plowner|ftowner|nflowner|nbaowner|mlbowner|nhlowner|f1owner|ucl|nlg|warside|warlife|warwin|iplowner|ausowner|mgpowner|wrcowner|indyowner|nascarowner|cycowner)$/i;
+    const suffixPattern = /\s(taxpaid|top20|estate|infamous|club|artist|billionaire|architect|composer|manager|wrestler|painter|designer|science|economist|engineer|worldcup|mancity|arsenal|chelsea|liverpool|brighton|everton|fulham|forest|villa|palace|spurs|westham|hull|coventry|leicester|sunderland|newcastle|ipswich|bournemouth|brentford|manutd|afl|aflw|aus|bbl|plowner|ftowner|nflowner|nbaowner|mlbowner|nhlowner|f1owner|ucl|nlg|warside|warlife|warwin|iplowner|ausowner|mgpowner|wrcowner|indyowner|nascarowner|cycowner)$/i;
     for (const [key, val] of Object.entries(CELEB_DB)) {
       if (val._subgroup || key.startsWith('_sub') || !val.wealth) continue;
       let bareKey = key;
@@ -8618,6 +8629,7 @@
   .table-header-label{font-size:18px;letter-spacing:1px}
   #entry-count{white-space:nowrap}
   /* splash */
+  #splash-screen{display:none!important}
   #splash-screen{background:radial-gradient(70% 60% at 50% 45%,#1b1442 0%,#07061a 60%,#000 100%)!important}
   #s-closed>div{animation:bookGlow 2.2s ease-in-out infinite}
   @keyframes bookGlow{0%,100%{filter:drop-shadow(0 0 14px rgba(167,139,250,.35))}50%{filter:drop-shadow(0 0 34px rgba(255,213,74,.6))}}
