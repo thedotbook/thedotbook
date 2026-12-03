@@ -727,6 +727,29 @@
   }
 </style>
 <style id="vibe">
+  /* ---- phone scale: tighter spacing, smaller controls ---- */
+  @media (max-width:600px){
+    header{padding-bottom:4px!important}
+    header::after{height:50px!important}
+    main{padding:8px 12px!important}
+    .table-card,.card{margin-bottom:12px!important}
+    .card{padding:12px!important}
+    .card-label{font-size:12px!important;letter-spacing:2px!important;margin-bottom:8px!important;padding-bottom:6px!important}
+    .form-group{gap:8px!important}
+    input[type="text"],input[type="number"],select{padding:7px 10px!important;font-size:15px!important}
+    input::placeholder{font-size:13px!important}
+    #name-input{padding-right:30px!important}
+    .row{gap:8px!important}
+    .row button,#mic-btn{padding:6px 11px!important;font-size:15px!important}
+    tr.sec-div td{padding:9px 12px!important;font-size:11px!important;letter-spacing:3px!important;border-top:1px solid rgba(255,255,255,.28)!important;border-bottom:1px solid rgba(255,255,255,.28)!important}
+    tr.sec-div:hover td{letter-spacing:3px!important}
+    .table-header{padding:10px 12px 8px!important}
+    .table-header-label{font-size:15px!important}
+    #ai-bubble{width:42px!important;height:42px!important;font-size:20px!important}
+    .watchlist-label{font-size:13px!important;letter-spacing:2px!important}
+    footer,footer p{font-size:11.5px!important;line-height:1.5!important}
+  }
+
 .ds{position:relative;display:inline-block}.ds::before,.ds::after{content:"";position:absolute;top:-.1em;bottom:-.1em;width:.07em;background:currentColor;left:34%}.ds::after{left:58%}
 
   /* ===== Opening-page colour & motion (additive; honours reduced-motion) ===== */
