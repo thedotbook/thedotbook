@@ -3412,6 +3412,28 @@
   }
 
 
+  function reliabilityOf(note) {
+    var n = note || '';
+    var f = n.split('\u00b7')[0].trim();
+    if (/^Career/.test(f)) return null;
+    if (/estimate|not audited|informed|approx/i.test(n)) return 'Estimate';
+    if (f === 'Tax') return /ProPublica/.test(n) ? 'Reported' : 'Official';
+    var OFF = ['Country','Nation','National Debt','Defence','Nuclear','Net Zero'];
+    var REP = ['Billionaire','Top 20','Property','Corporate','Tech','Business','Tech & Business','Sovereign Wealth Fund','Media','Finance','Institution','Gaming'];
+    if (OFF.indexOf(f) > -1) return 'Official';
+    if (REP.indexOf(f) > -1) return 'Reported';
+    return 'Estimate';
+  }
+  function reliabilityBadge(note) {
+    var r = reliabilityOf(note);
+    if (!r) return '';
+    var col = r === 'Official' ? '#7CFC9A' : (r === 'Reported' ? '#f9e74a' : '#ff9d6b');
+    var tip = r === 'Official' ? 'Published by a government, company or official body'
+            : (r === 'Reported' ? 'Reported by a named ranking, market data or investigation'
+            : 'An estimate, not an audited or official figure');
+    return '<div style="margin-bottom:10px"><span style="display:inline-block;border:1px solid ' + col + ';color:' + col + ';border-radius:12px;padding:2px 10px;font-size:11px;letter-spacing:1px">' + r.toUpperCase() + '</span><div style="font-size:11px;color:#888;margin-top:4px">' + tip + ' \u00b7 <a href="sources.html" style="color:#888">how we label</a></div></div>';
+  }
+
   function showWealthPopup(td) {
     const span = td.querySelector('[data-name]');
     if (!span) return;
@@ -3430,6 +3452,7 @@
     html += '<div style="font-size:20px;color:#ffffff;font-weight:bold;margin-bottom:8px">' + escHtml(name) + '</div>';
     html += '<div style="font-size:28px;font-weight:bold;color:#ffffff;margin-bottom:4px">' + usd + '</div>';
     if (local) html += '<div style="font-size:14px;color:#aaa;margin-bottom:4px">' + local + '</div>';
+    html += reliabilityBadge(note);
     // Career Guide's "wealth" is a salary in thousands of pounds, not net
     // worth in millions of dollars, so the book's page-number concept
     // simply doesn't apply here - showing one would be actively misleading.

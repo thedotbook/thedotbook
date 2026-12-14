@@ -25,4 +25,10 @@
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://thedollarbook.com/sources.html</loc>
+  </url>
+  <url>
+    <loc>https://thedollarbook.com/privacy.html</loc>
+  </url>
 </urlset>
