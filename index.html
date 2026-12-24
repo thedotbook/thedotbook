@@ -1218,6 +1218,7 @@
             <option value="Royalty & Politics">Royalty &amp; Politics</option>
             <option value="Sport">Sport</option>
             <option value="Tax Paid (values are tax, not wealth)">Tax Paid (values are tax, not wealth)</option>
+            <option value="Cost of Living (price level index, not money)">Cost of Living (price level index, not money)</option>
             <option value="Tech & Business">Tech &amp; Business</option>
             <option value="Gaming">Gaming</option>
             <option value="YouTube & Streaming">YouTube &amp; Streaming</option>
@@ -1278,7 +1279,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=fc4fa325"></script>
+<script src="data.js?v=87cbaa3d"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -3258,7 +3259,7 @@
   // Strip club/team/context suffixes from a raw key before displaying it as a
   // name, so e.g. 'lewis dunk brighton' shows as "Lewis Dunk", not "Lewis Dunk
   // Brighton" — used everywhere a display name gets built from a raw key.
-  const NAME_SUFFIX_PATTERN = /\s(taxpaid|top20|estate|infamous|club|artist|billionaire|architect|composer|manager|wrestler|painter|designer|science|economist|engineer|worldcup|mancity|arsenal|chelsea|liverpool|brighton|everton|fulham|forest|villa|palace|spurs|westham|hull|coventry|leicester|sunderland|newcastle|ipswich|bournemouth|brentford|manutd|afl|aflw|aus|bbl|plowner|ftowner|nflowner|nbaowner|mlbowner|nhlowner|f1owner|ucl|nlg|warside|warlife|warwin|iplowner|ausowner|mgpowner|wrcowner|indyowner|nascarowner|cycowner)$/i;
+  const NAME_SUFFIX_PATTERN = /\s(taxpaid|pricelevel|top20|estate|infamous|club|artist|billionaire|architect|composer|manager|wrestler|painter|designer|science|economist|engineer|worldcup|mancity|arsenal|chelsea|liverpool|brighton|everton|fulham|forest|villa|palace|spurs|westham|hull|coventry|leicester|sunderland|newcastle|ipswich|bournemouth|brentford|manutd|afl|aflw|aus|bbl|plowner|ftowner|nflowner|nbaowner|mlbowner|nhlowner|f1owner|ucl|nlg|warside|warlife|warwin|iplowner|ausowner|mgpowner|wrcowner|indyowner|nascarowner|cycowner)$/i;
   // Strip the internal 'swf ' key prefix (needed only to keep multiple funds
   // per country unique in CELEB_DB, e.g. 'swf usa alaska', 'swf china safe')
   // before displaying/sorting — otherwise every Sovereign Wealth Fund entry
@@ -3418,7 +3419,7 @@
     if (/^Career/.test(f)) return null;
     if (/estimate|not audited|informed|approx/i.test(n)) return 'Estimate';
     if (f === 'Tax') return /ProPublica/.test(n) ? 'Reported' : 'Official';
-    var OFF = ['Country','Nation','National Debt','Defence','Nuclear','Net Zero'];
+    var OFF = ['Index','Country','Nation','National Debt','Defence','Nuclear','Net Zero'];
     var REP = ['Billionaire','Top 20','Property','Corporate','Tech','Business','Tech & Business','Sovereign Wealth Fund','Media','Finance','Institution','Gaming'];
     if (OFF.indexOf(f) > -1) return 'Official';
     if (REP.indexOf(f) > -1) return 'Reported';
@@ -3442,9 +3443,10 @@
     const note = span.dataset.note;
     const url = span.dataset.url;
     const isCareerEntry = (note || '').startsWith('Career ·');
+    const isIndexEntry = (note || '').startsWith('Index \u00b7');
     const hc = getHomeCurrency(note, name);
-    const usd = isCareerEntry ? '\u00a3' + Math.round(wealthM).toLocaleString() + ',000/year' : formatWealth(wealthM);
-    const local = !isCareerEntry && hc && hc !== 'USD' ? formatInHomeCurrency(wealthM, hc) : null;
+    const usd = isIndexEntry ? ('Index ' + Math.round(wealthM)) : (isCareerEntry ? '\u00a3' + Math.round(wealthM).toLocaleString() + ',000/year' : formatWealth(wealthM));
+    const local = !isCareerEntry && !isIndexEntry && hc && hc !== 'USD' ? formatInHomeCurrency(wealthM, hc) : null;
     const pg = getPage(wealthM);
 
     let html = '<div id="wealth-popup-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px" onclick="document.getElementById(\'wealth-popup-overlay\').remove()">';
@@ -3456,8 +3458,9 @@
     // Career Guide's "wealth" is a salary in thousands of pounds, not net
     // worth in millions of dollars, so the book's page-number concept
     // simply doesn't apply here - showing one would be actively misleading.
-    if (!isCareerEntry) html += '<div style="font-size:13px;color:#aaa;margin-bottom:16px">Page <strong style="color:#fff">' + pg + '</strong> of 334</div>';
-    if (url) html += '<a href="' + sourceUrl(url) + '" target="_blank" rel="noopener" style="display:inline-block;background:#f9e74a;color:#000;font-weight:bold;font-size:13px;border-radius:20px;padding:8px 18px;text-decoration:none;margin-bottom:16px">' + sourceLabel() + ' &#8599;</a><br>';
+    if (isIndexEntry) html += '<div style="font-size:13px;color:#aaa;margin-bottom:16px;line-height:1.5">A price level index, not money.<br>United States = 100, so a higher number means prices are higher.</div>';
+    else if (!isCareerEntry) html += '<div style="font-size:13px;color:#aaa;margin-bottom:16px">Page <strong style="color:#fff">' + pg + '</strong> of 334</div>';
+    if (url) html += '<a href="' + sourceUrl(url) + '" target="_blank" rel="noopener" style="display:inline-block;background:#f9e74a;color:#000;font-weight:bold;font-size:13px;border-radius:20px;padding:8px 18px;text-decoration:none;margin-bottom:16px">' + (/worldbank\.org/.test(url) ? 'World Bank (CC BY 4.0)' : sourceLabel()) + ' &#8599;</a><br>';
     if (isCareerEntry) {
       // Strip the leading "Career · Category · UK · Job Title ·" - the job
       // title's already the heading above, so just the useful part (salary
@@ -4387,6 +4390,7 @@
     }
     if (n.startsWith('gaming ·')) return 'Gaming';
     if (n.startsWith('tax ·')) return 'Tax Paid (values are tax, not wealth)';
+    if (n.startsWith('index ·')) return 'Cost of Living (price level index, not money)';
     if (n.startsWith('corporate ·')) return 'Corporate Wealth';
     if (n.includes('defence ·') || n.includes('· defence') || n.includes('military ·') || n.includes('· military') || n.includes('nuclear ·') || n.includes('· nuclear') || n.includes('weapons ·') || n.includes('munitions ·')) return 'Defence & Military';
     if (n.includes('fashion ·') || n.includes('· fashion') || n.includes('beauty ·') || n.includes('· beauty') || n.includes('perfume ·') || n.includes('· perfume') || n.includes('cosmetics ·') || n.includes('luxury fashion') || n.includes('clothing ·') || n.includes('· clothing')) return 'Fashion & Beauty';
@@ -4481,7 +4485,7 @@
     'Individual Wealth',
     'The Twenty Wealthiest People on Earth', 'Global Billionaires', 'Film & TV', 'Authors', 'Historical', 'Music', 'Sport', 'Womens Super League', 'Tech & Business', 'YouTube & Streaming', 'Gaming', 'Artists', 'Scientists', 'Infamous',
     'Global Perspective',
-    'Nations & Natural Wealth', 'Sovereign Wealth Funds', 'Corporate Wealth', 'Tax Paid (values are tax, not wealth)', 'Property & Land', 'Net Zero', 'Countries of the World', 'Science & Innovation', 'National Debt', 'Transport', 'Fashion & Beauty', 'Defence & Military', 'Institutions', 'Royalty & Politics',
+    'Nations & Natural Wealth', 'Sovereign Wealth Funds', 'Corporate Wealth', 'Tax Paid (values are tax, not wealth)', 'Cost of Living (price level index, not money)', 'Property & Land', 'Net Zero', 'Countries of the World', 'Science & Innovation', 'National Debt', 'Transport', 'Fashion & Beauty', 'Defence & Military', 'Institutions', 'Royalty & Politics',
     'Career Guide',
     'Career Guide — Healthcare & Medicine', 'Career Guide — Skilled Trades', 'Career Guide — Education', 'Career Guide — Law & Finance', 'Career Guide — Technology', 'Career Guide — Business & Management', 'Career Guide — Design & Construction', 'Career Guide — Creative & Hospitality', 'Career Guide — Transport & Logistics', 'Career Guide — Emergency & Public Services', 'Career Guide — Armed Forces', 'Career Guide — Agriculture & Public Services', 'Career Guide — Realistic Professional Sport', 'Career Guide — Realistic Creative Arts', 'Career Guide — Tax',
     'Politics',
@@ -5105,8 +5109,10 @@
     // or rate, not a salary - showing a "take-home pay" badge next to e.g.
     // "Higher Rate · £50,271 to £125,140" would be meaningless.
     const isTaxBandEntry = (person.note || '').startsWith('Career · Tax ·');
-    const pg = isCareerEntry ? null : getPage(person.wealth);
-    const careerBadgeText = isCareerEntry ? '\u00a3' + Math.round(person.wealth) + 'k' : null;
+    const isIndexEntry = (person.note || '').startsWith('Index \u00b7');
+    const isAltUnit = isCareerEntry || isIndexEntry;
+    const pg = isAltUnit ? null : getPage(person.wealth);
+    const careerBadgeText = isCareerEntry ? '\u00a3' + Math.round(person.wealth) + 'k' : (isIndexEntry ? String(Math.round(person.wealth)) : null);
     const careerNet = (isCareerEntry && !isTaxBandEntry) ? ukTakeHomePay(person.wealth) : null;
     const careerNetBadgeText = careerNet ? '\u00a3' + careerNet.netK + 'k' : null;
     const isUser = person.isUser;
@@ -5138,7 +5144,7 @@
         + '</tr>'
       : '';
     return '<tr class="group-row' + (hidden ? ' g-hidden' : '') + '" data-group="' + escHtml(groupName) + '" style="border-bottom:' + (isCareerEntry ? 'none' : '1px solid #e8e8e8') + ';background:' + rowBg + '">'
-      + '<td' + (careerNet ? ' style="white-space:normal"' : '') + '><span class="page-badge" style="background:' + (isCareerEntry ? '#2a2a2a' : badgeBg) + ';color:' + (isCareerEntry ? '#f9e74a' : '#000000') + ';box-shadow:none;font-size:' + (isCareerEntry ? '13px' : '15px') + (careerNet ? ';display:block;margin-bottom:3px' : '') + '" oncontextmenu="event.preventDefault();openAdminPrompt()" ontouchstart="startAdminHold(event)" ontouchend="cancelAdminHold()" onmousedown="startAdminHold(event)" onmouseup="cancelAdminHold()" onmouseleave="cancelAdminHold()">' + (isCareerEntry ? careerBadgeText : pg) + '</span>'
+      + '<td' + (careerNet ? ' style="white-space:normal"' : '') + '><span class="page-badge" style="background:' + (isAltUnit ? '#2a2a2a' : badgeBg) + ';color:' + (isAltUnit ? '#f9e74a' : '#000000') + ';box-shadow:none;font-size:' + (isAltUnit ? '13px' : '15px') + (careerNet ? ';display:block;margin-bottom:3px' : '') + '" oncontextmenu="event.preventDefault();openAdminPrompt()" ontouchstart="startAdminHold(event)" ontouchend="cancelAdminHold()" onmousedown="startAdminHold(event)" onmouseup="cancelAdminHold()" onmouseleave="cancelAdminHold()">' + (isAltUnit ? careerBadgeText : pg) + '</span>'
       + (careerNet ? '<span class="page-badge" title="Take-home pay after Income Tax and National Insurance (' + UK_TAX_YEAR + ', England, Wales and Northern Ireland)" style="background:#1a2a3a;color:#6bb3f9;box-shadow:none;font-size:13px;display:block">' + careerNetBadgeText + '</span>' : '')
       + '</td>'
       + '<td class="name-cell" style="color:' + nameColor + ';font-weight:' + nameBold + ';cursor:pointer;' + nameStyle + '" onclick="showWealthPopup(this)">'
@@ -6581,6 +6587,7 @@
     // Career Guide entry starts with "Career \u00b7", same check used in
     // renderPersonRow and showWealthPopup.
     const isCareerEntry = (match.note || '').startsWith('Career \u00b7');
+    const isIndexEntry = (match.note || '').startsWith('Index \u00b7');
 
     const card = document.getElementById('result-card');
     card.style.display = 'block';
@@ -6594,7 +6601,10 @@
     const progressTrack = document.querySelector('#result-card .progress-track');
     const progressLabels = document.querySelector('#result-card .progress-labels');
 
-    if (isCareerEntry) {
+    if (isIndexEntry) {
+      document.getElementById('result-page').textContent = String(Math.round(wm));
+      document.getElementById('result-page-of').textContent = 'price index (US = 100)';
+    } else if (isCareerEntry) {
       const salaryText = '\u00a3' + Math.round(wm).toLocaleString() + 'k';
       document.getElementById('result-page').textContent = salaryText;
       document.getElementById('result-page-of').textContent = 'per year';
@@ -6645,7 +6655,7 @@
     }
 
     // Store plain text wealth (no HTML)
-    const wealthPlain = isCareerEntry ? ('\u00a3' + Math.round(wm).toLocaleString() + ',000/year') : formatWealth(wm);
+    const wealthPlain = isIndexEntry ? ('Index ' + Math.round(wm)) : isCareerEntry ? ('\u00a3' + Math.round(wm).toLocaleString() + ',000/year') : formatWealth(wm);
     card.dataset.name = name;
     card.dataset.page = page;
     card.dataset.wealth = wealthPlain;
@@ -7614,6 +7624,7 @@
     "Womens Super League": ['Football — Womens Super League 2026-27','Football — Arsenal Women (The Gunners)','Football — Chelsea Women (The Blues)','Football — Manchester City Women (The Citizens)','Football — Manchester United Women (The Red Devils)','Football — Liverpool Women (The Reds)','Football — Tottenham Hotspur Women (Spurs)','Football — Aston Villa Women (The Villans)','Football — West Ham United Women (The Hammers)','Football — Everton Women (The Toffees)','Football — London City Lionesses','Football — Brighton & Hove Albion Women (The Seagulls)','Football — Birmingham City Women (The Blues)','Football — Crystal Palace Women (The Eagles)','Football — Charlton Athletic Women (The Addicks)'],
     'Sport': ['Football — Current Stars','Football — Ex-Footballers & Personalities','Football — UEFA Champions League 2026-27','Football — Premier League 2025-26','Football — Manchester United FC (The Red Devils · Old Trafford)','Football — Manchester City FC (The Citizens · Etihad Stadium)','Football — Liverpool FC (The Reds · Anfield)','Football — Arsenal FC (The Gunners · Emirates Stadium)','Football — Chelsea FC (The Blues · Stamford Bridge)','Football — Tottenham Hotspur FC (Spurs · Tottenham Hotspur Stadium)','Football — Aston Villa FC (The Villans · Villa Park)','Football — Newcastle United FC (The Magpies · St James’ Park)','Football — West Ham United FC','Football — Everton FC (The Toffees · Hill Dickinson Stadium)','Football — Brighton & Hove Albion (The Seagulls · American Express Stadium)','Football — Crystal Palace FC (The Eagles · Selhurst Park)','Football — Fulham FC (The Cottagers · Craven Cottage)','Football — AFC Bournemouth (The Cherries · Vitality Stadium)','Football — Nottingham Forest FC (The Tricky Trees · City Ground)','Football — Brentford FC (The Bees · Gtech Community Stadium)','Football — Coventry City FC (The Sky Blues · Coventry Building Society Arena)','Football — Hull City AFC (The Tigers · MKM Stadium)','Football — Ipswich Town FC (The Tractor Boys · Portman Road)','Football — Leicester City FC','Football — Sunderland AFC (The Black Cats · Stadium of Light)','Football — World Cup Players 2026','American Football / NFL','Athletics','Badminton','Baseball / MLB','Basketball','Boxing','Cricket','Cycling','Darts','F1 & Motorsport','Field Hockey','Golf','Horse Racing — Legends','Horse Racing — Stud Farms','Horse Racing — Trainers (Flat)','Horse Racing — Trainers (National Hunt)','Horse Racing — Jockeys (Flat)','Horse Racing — Jockeys (National Hunt)','Horse Racing — Jockeys (Flat) — Career Winnings','Horse Racing — Jockeys (National Hunt) — Career Winnings','Horse Racing — Horses (Flat) — Highest Purchase Price','Horse Racing — Horses (National Hunt) — Highest Purchase Price','Horse Racing — Horses (Flat) — Highest Winnings','Horse Racing — Horses (National Hunt) — Highest Winnings','Ice Hockey / NHL','Team Owners — Premier League','Team Owners — Other Football','Team Owners — NFL','Team Owners — NBA','Team Owners — MLB','Team Owners — NHL','Team Owners — F1 & Motorsport','Team Owners — IPL','Team Owners — Australian Sport','Team Owners — MotoGP','Team Owners — World Rally','Team Owners — IndyCar','Team Owners — NASCAR','Team Owners — Cycling','Rugby','Snooker','Swimming','Table Tennis','Tennis','Volleyball','WWE & Wrestling'],
     'Tech & Business': ['Tech Founders & CEOs','Dragons & Entrepreneurs','Female Founders','News & Media','Fashion','Automotive','Global Billionaires — Beyond The Top 20','Authors'],
+    'Cost of Living (price level index, not money)': ['Cost of Living — World Bank price level (United States = 100)'],
     'Tax Paid (values are tax, not wealth)': ['Tax Paid — Companies','Tax Paid — People (UK Sunday Times Tax List)','Tax Paid — Employee Tax (US estimate)','Tax Paid — Total Tax Contribution (company reported)','Tax Paid — People (US, IRS records 2014-2018)'],
     'Gaming': ['Gaming — Franchises','Gaming — Studios & Publishers'],
     'YouTube & Streaming': ['Top Earners','Gaming','Comedy','Lifestyle','Cars & Motoring']
@@ -8580,7 +8591,7 @@
     let bestMatchLength = 0;
     let bestFuzzyMatch = null;
     let bestFuzzyDistance = Infinity;
-    const suffixPattern = /\s(taxpaid|top20|estate|infamous|club|artist|billionaire|architect|composer|manager|wrestler|painter|designer|science|economist|engineer|worldcup|mancity|arsenal|chelsea|liverpool|brighton|everton|fulham|forest|villa|palace|spurs|westham|hull|coventry|leicester|sunderland|newcastle|ipswich|bournemouth|brentford|manutd|afl|aflw|aus|bbl|plowner|ftowner|nflowner|nbaowner|mlbowner|nhlowner|f1owner|ucl|nlg|warside|warlife|warwin|iplowner|ausowner|mgpowner|wrcowner|indyowner|nascarowner|cycowner)$/i;
+    const suffixPattern = /\s(taxpaid|pricelevel|top20|estate|infamous|club|artist|billionaire|architect|composer|manager|wrestler|painter|designer|science|economist|engineer|worldcup|mancity|arsenal|chelsea|liverpool|brighton|everton|fulham|forest|villa|palace|spurs|westham|hull|coventry|leicester|sunderland|newcastle|ipswich|bournemouth|brentford|manutd|afl|aflw|aus|bbl|plowner|ftowner|nflowner|nbaowner|mlbowner|nhlowner|f1owner|ucl|nlg|warside|warlife|warwin|iplowner|ausowner|mgpowner|wrcowner|indyowner|nascarowner|cycowner)$/i;
     for (const [key, val] of Object.entries(CELEB_DB)) {
       if (val._subgroup || key.startsWith('_sub') || !val.wealth) continue;
       let bareKey = key;
