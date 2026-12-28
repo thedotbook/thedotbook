@@ -3435,6 +3435,92 @@
     return '<div style="margin-bottom:10px"><span style="display:inline-block;border:1px solid ' + col + ';color:' + col + ';border-radius:12px;padding:2px 10px;font-size:11px;letter-spacing:1px">' + r.toUpperCase() + '</span><div style="font-size:11px;color:#888;margin-top:4px">' + tip + ' \u00b7 <a href="sources.html" style="color:#888">how we label</a></div></div>';
   }
 
+  // ── Related strip in the popup ─────────────────────────────────────
+  // Built once, lazily, from CELEB_DB in file order. sub = the sub-section label the entry sits in.
+  let _relIndex = null;
+  function relBuildIndex() {
+    if (_relIndex) return _relIndex;
+    const arr = [];
+    let sub = '';
+    for (const [key, val] of Object.entries(CELEB_DB)) {
+      if (val._subgroup) { sub = val._subgroup; continue; }
+      if (!val || typeof val.wealth !== 'number' || !val.note || key.startsWith('_') || val._fixtureList) continue;
+      if (val.note.indexOf('Career \u00b7') === 0 || val.note.indexOf('Index \u00b7') === 0) continue;
+      if (!(val.wealth > 0)) continue;
+      arr.push({ key: key, name: cleanDisplayName(key), wealth: val.wealth, note: val.note, url: val.url || '', sub: sub });
+    }
+    _relIndex = arr;
+    return arr;
+  }
+  let _relShown = [];
+  function relOpen(i) {
+    const e = _relShown[i];
+    if (!e) return;
+    const wrap = document.createElement('table');
+    wrap.innerHTML = '<tr><td><span></span></td></tr>';
+    const sp = wrap.querySelector('span');
+    sp.dataset.name = e.name; sp.dataset.wealth = String(e.wealth); sp.dataset.note = e.note; sp.dataset.url = e.url;
+    showWealthPopup(wrap.querySelector('td'));
+  }
+  function relShortLabel(e) {
+    const parts = e.note.split('\u00b7').map(function(x) { return x.trim(); });
+    return parts[0] || '';
+  }
+  function relBlock(name, wealthM, note) {
+    const idx = relBuildIndex();
+    let me = null;
+    for (const e of idx) { if (e.note === note && e.wealth === wealthM) { me = e; break; } }
+    if (!me) for (const e of idx) { if (e.name === name && e.wealth === wealthM) { me = e; break; } }
+    if (!me) return '';
+    _relShown = [];
+    const used = new Set([me.key]);
+    const add = function(e) { _relShown.push(e); used.add(e.key); return _relShown.length - 1; };
+    const chip = function(e) {
+      const i = add(e);
+      return '<div onclick="relOpen(' + i + ')" style="display:flex;justify-content:space-between;gap:10px;padding:6px 8px;margin-bottom:4px;background:#1a1a1a;border:1px solid #333;border-radius:5px;cursor:pointer;font-size:12px;text-align:left">'
+        + '<span style="color:#fff">' + escHtml(e.name) + '</span>'
+        + '<span style="color:#aaa;white-space:nowrap">' + escHtml(formatWealth(e.wealth)) + '</span></div>';
+    };
+    let html = '';
+    // 1) Same sub-section: the entry just above and just below by value
+    if (me.sub) {
+      const mates = idx.filter(function(e) { return e.sub === me.sub && e.key !== me.key; }).sort(function(a, b) { return a.wealth - b.wealth; });
+      const above = mates.filter(function(e) { return e.wealth >= me.wealth; }).slice(0, 2).reverse();
+      const below = mates.filter(function(e) { return e.wealth < me.wealth; }).slice(-2).reverse();
+      const pick = above.concat(below);
+      if (pick.length) {
+        html += '<div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px;margin:10px 0 6px;text-align:left">Next to it in ' + escHtml(me.sub.replace(/^[A-Za-z &]+ \u2014 /, '')) + '</div>';
+        pick.forEach(function(e) { html += chip(e); });
+      }
+    }
+    // 2) Same page, other sections, closest in value first; filled up with nearest values if the page is quiet
+    const pg = getPage(me.wealth);
+    const firstWord = function(n) { return (n || '').toLowerCase().split(/[^a-z0-9]+/)[0]; };
+    const myFirst = firstWord(me.name);
+    let others = idx.filter(function(e) { return !used.has(e.key) && e.sub !== me.sub && !(e.wealth === me.wealth && firstWord(e.name) === myFirst); });
+    const lg = function(x) { return Math.log(Math.max(x, 1)); };
+    others.sort(function(a, b) { return Math.abs(lg(a.wealth) - lg(me.wealth)) - Math.abs(lg(b.wealth) - lg(me.wealth)); });
+    // keep the list varied: at most one pick from any one sub-section
+    const subSeen = new Set(); const varied = [];
+    for (const e of others) { if (subSeen.has(e.sub)) continue; subSeen.add(e.sub); varied.push(e); }
+    others = varied;
+    const samePage = others.filter(function(e) { return getPage(e.wealth) === pg; });
+    let near = samePage.slice(0, 3);
+    let label = 'Also on page ' + pg;
+    if (near.length < 3) {
+      const seen = new Set(near.map(function(e) { return e.key; }));
+      const more = others.filter(function(e) { return !seen.has(e.key); }).slice(0, 3 - near.length);
+      near = near.concat(more);
+      if (!samePage.length) label = 'Close in value from other sections';
+    }
+    if (near.length) {
+      html += '<div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px;margin:12px 0 6px;text-align:left">' + label + '</div>';
+      near.forEach(function(e) { html += '<div style="margin:0">' + chip(e).replace('</span></div>', '</span></div>') + '</div>'; });
+    }
+    if (!html) return '';
+    return '<div style="border-top:1px solid #333;padding-top:4px;margin:4px 0 14px">' + html + '</div>';
+  }
+
   function showWealthPopup(td) {
     const span = td.querySelector('[data-name]');
     if (!span) return;
@@ -3450,7 +3536,7 @@
     const pg = getPage(wealthM);
 
     let html = '<div id="wealth-popup-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px" onclick="document.getElementById(\'wealth-popup-overlay\').remove()">';
-    html += '<div style="background:#111;border:1px solid #444;border-radius:8px;padding:24px;max-width:320px;width:100%;text-align:center" onclick="event.stopPropagation()">';
+    html += '<div style="background:#111;border:1px solid #444;border-radius:8px;padding:24px;max-width:320px;width:100%;text-align:center;max-height:90vh;overflow-y:auto" onclick="event.stopPropagation()">';
     html += '<div style="font-size:20px;color:#ffffff;font-weight:bold;margin-bottom:8px">' + escHtml(name) + '</div>';
     html += '<div style="font-size:28px;font-weight:bold;color:#ffffff;margin-bottom:4px">' + usd + '</div>';
     if (local) html += '<div style="font-size:14px;color:#aaa;margin-bottom:4px">' + local + '</div>';
@@ -3461,6 +3547,7 @@
     if (isIndexEntry) html += '<div style="font-size:13px;color:#aaa;margin-bottom:16px;line-height:1.5">A price level index, not money.<br>United States = 100, so a higher number means prices are higher.</div>';
     else if (!isCareerEntry) html += '<div style="font-size:13px;color:#aaa;margin-bottom:16px">Page <strong style="color:#fff">' + pg + '</strong> of 334</div>';
     if (url) html += '<a href="' + sourceUrl(url) + '" target="_blank" rel="noopener" style="display:inline-block;background:#f9e74a;color:#000;font-weight:bold;font-size:13px;border-radius:20px;padding:8px 18px;text-decoration:none;margin-bottom:16px">' + (/worldbank\.org/.test(url) ? 'World Bank (CC BY 4.0)' : sourceLabel()) + ' &#8599;</a><br>';
+    if (!isCareerEntry && !isIndexEntry) { html += '<div style="height:14px"></div>'; try { html += relBlock(name, wealthM, note); } catch (err) {} }
     if (isCareerEntry) {
       // Strip the leading "Career · Category · UK · Job Title ·" - the job
       // title's already the heading above, so just the useful part (salary
