@@ -810,9 +810,9 @@
 <style id="searchfix">
   #search-row{align-items:stretch;flex-wrap:nowrap!important}
   #search-row>div:first-child{flex:1 1 auto!important;min-width:0}
-  #name-input{height:52px;font-size:17px!important;padding:10px 44px 10px 14px!important;width:100%;box-sizing:border-box}
+  #name-input{height:46px;font-size:16px!important;padding:10px 44px 10px 14px!important;width:100%;box-sizing:border-box}
   #name-input::placeholder{font-size:14px!important}
-  #go-btn,#mic-btn{width:52px!important;min-width:52px!important;height:52px;padding:0!important;font-size:22px!important;flex:0 0 52px!important;display:flex;align-items:center;justify-content:center}
+  #go-btn,#mic-btn{width:46px!important;min-width:46px!important;height:46px;padding:0!important;font-size:20px!important;flex:0 0 46px!important;display:flex;align-items:center;justify-content:center}
   #mic-btn{background:#111111;border:1px solid #666666;border-radius:8px}
   #go-btn{background:#ffffff;border:1px solid #ffffff;border-radius:8px}
   #try-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1012,29 +1012,44 @@
 <main>
 
   <!-- Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-header-label">The Dollar Book</div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button id="sort-toggle" onclick="toggleSort()" style="background:#333333;color:#ffffff;border:1px solid #555555;padding:5px 12px;border-radius:4px;font-size:11px;letter-spacing:1px;cursor:pointer;text-transform:uppercase"><span class="ds">S</span> Wealth</button>
+        <div style="font-size:10px;color:#888888;letter-spacing:1px">Sources: named public data · Estimates · Illustrative only</div>
+        <div id="entry-count"></div>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Page#</th>
+          <th>NAME</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+    <div class="show-more" id="show-more-btn" onclick="toggleShowAll()" style="display:none"></div>
+  </div>
+
+  <!-- Quiz -->
+  <a href="quiz.html" style="display:block;margin:18px 0;padding:14px 16px;border:1px solid #a78bfa;border-radius:10px;text-align:center;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#2a1a5e,#0b0b14);box-shadow:0 0 18px rgba(167,139,250,.3);letter-spacing:3px;text-transform:uppercase;font-size:12px">&#10068; Take the Quiz &nbsp;&#8599;<br><span style="letter-spacing:0;text-transform:none;font-size:12px;color:#a8a8a8;font-style:italic">Ten questions from every section of the book</span></a>
+
   <!-- Calculator -->
   <div class="card">
-    <div class="card-label">Search the Book</div>
     <div class="form-group">
       <div class="row" id="search-row">
         <div style="flex:1;position:relative;display:flex;align-items:center">
-          <input type="text" id="name-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search a name, club or country" style="flex:1;padding-right:44px" oninput="toggleClearBtn();liveSuggest()" onfocus="liveSuggest()" />
+          <input type="text" id="name-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search the Book: name, club or country" style="flex:1;padding-right:44px" oninput="toggleClearBtn();liveSuggest()" onfocus="liveSuggest()" />
           <span id="clear-search-btn" onclick="clearSearchInput()" style="display:none;position:absolute;right:6px;cursor:pointer;font-size:20px;color:#888888;line-height:1;user-select:none;padding:8px" title="Clear">&#10005;</span>
           <div id="suggest-box" style="display:none"></div>
         </div>
         <button id="go-btn" onclick="lookupCelebrity()" title="Search" aria-label="Search">&#128269;</button>
         <button id="mic-btn" onclick="toggleSpeech()" title="Speak a name" aria-label="Speak a name">&#127908;</button>
       </div>
-      <div id="try-chips"><span class="try-label">Try</span>
-        <span class="try-chip" onclick="trySearch('Taylor Swift')">Taylor Swift</span>
-        <span class="try-chip" onclick="trySearch('Apple')">Apple</span>
-        <span class="try-chip" onclick="trySearch('Arsenal')">Arsenal</span>
-        <span class="try-chip" onclick="trySearch('Japan')">Japan</span>
-        <span class="try-chip" onclick="trySearch('Labour')">Labour</span>
-      </div>
-      <details id="amount-options">
-        <summary>Entering your own amount? Set currency &amp; units</summary>
-        <div class="row" style="margin-top:8px">
+      <div style="display:none">
         <select id="currency-select" style="flex:2">
           <option value="USD">🇺🇸 USD — US Dollar</option>
           <option value="BTC">₿ BTC — Bitcoin</option>
@@ -1069,8 +1084,7 @@
           <option value="trillions">Trillions</option>
         </select>
       </div>
-        </div>
-      </details>
+      </div>
       <div id="rate-status" style="font-size:12px;color:#888888;text-align:left"></div>
     </div>
   </div>
@@ -1101,31 +1115,6 @@
     <div class="card-label" id="club-results-label">Results</div>
     <div id="club-results-list"></div>
   </div>
-
-  <div class="table-card">
-    <div class="table-header">
-      <div class="table-header-label">The Dollar Book</div>
-      <div style="display:flex;gap:12px;align-items:center">
-        <button id="sort-toggle" onclick="toggleSort()" style="background:#333333;color:#ffffff;border:1px solid #555555;padding:5px 12px;border-radius:4px;font-size:11px;letter-spacing:1px;cursor:pointer;text-transform:uppercase"><span class="ds">S</span> Wealth</button>
-        <div style="font-size:10px;color:#888888;letter-spacing:1px">Sources: named public data · Estimates · Illustrative only</div>
-        <div id="entry-count"></div>
-      </div>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Page#</th>
-          <th>NAME</th>
-          <th>Source</th>
-        </tr>
-      </thead>
-      <tbody id="table-body"></tbody>
-    </table>
-    <div class="show-more" id="show-more-btn" onclick="toggleShowAll()" style="display:none"></div>
-  </div>
-
-  <!-- Quiz -->
-  <a href="quiz.html" style="display:block;margin:18px 0;padding:14px 16px;border:1px solid #a78bfa;border-radius:10px;text-align:center;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#2a1a5e,#0b0b14);box-shadow:0 0 18px rgba(167,139,250,.3);letter-spacing:3px;text-transform:uppercase;font-size:12px">&#10068; Take the Quiz &nbsp;&#8599;<br><span style="letter-spacing:0;text-transform:none;font-size:12px;color:#a8a8a8;font-style:italic">Ten questions from every section of the book</span></a>
 
   <!-- My Own Entries -->
   <div class="watchlist-card" id="my-entries-card">
