@@ -3435,6 +3435,7 @@
     return '<div style="margin-bottom:10px"><span style="display:inline-block;border:1px solid ' + col + ';color:' + col + ';border-radius:12px;padding:2px 10px;font-size:11px;letter-spacing:1px">' + r.toUpperCase() + '</span><div style="font-size:11px;color:#888;margin-top:4px">' + tip + ' \u00b7 <a href="sources.html" style="color:#888">how we label</a></div></div>';
   }
 
+  const LINK_GROUPS = [["elon musk top20", "tesla", "spacex"], ["jeff bezos top20", "amazon"], ["mark zuckerberg top20", "meta"], ["larry page top20", "sergey brin top20", "alphabet"], ["bill gates top20", "microsoft", "steve ballmer top20"], ["steve ballmer top20", "steve ballmer (los angeles clippers) nbaowner"], ["larry ellison top20", "oracle"], ["jensen huang top20", "nvidia"], ["bernard arnault top20", "lvmh fashion"], ["warren buffett estate", "berkshire hathaway"], ["mukesh ambani", "mukesh ambani (mumbai indians) iplowner", "nita ambani"], ["gautam adani", "vinod adani"], ["rob walton top20", "jim walton top20", "alice walton top20", "sam walton", "walmart"], ["rob walton top20", "rob walton (denver broncos) nflowner"], ["tim cook", "apple"], ["sam altman", "openai"], ["dario amodei billionaire", "daniela amodei billionaire", "anthropic"], ["jim ratcliffe", "jim ratcliffe (manchester united) plowner", "jim ratcliffe (mercedes) f1owner", "jim ratcliffe (ineos grenadiers) cycowner"], ["stan kroenke (arsenal) plowner", "stan kroenke (los angeles rams) nflowner", "stan kroenke (denver nuggets) nbaowner", "stan kroenke (colorado avalanche) nhlowner"], ["glazer family (manchester united) plowner", "glazer family (tampa bay buccaneers) nflowner"], ["dan friedkin (everton) plowner", "dan friedkin (roma) ftowner"], ["sheikh mansour", "sheikh mansour (manchester city) plowner", "sheikh mansour (melbourne city) ausowner"], ["david beckham", "david beckham (inter miami) ftowner", "victoria beckham"], ["lionel messi", "lionel messi worldcup", "david beckham (inter miami) ftowner"], ["cristiano ronaldo", "cristiano ronaldo worldcup"], ["mark mateschitz (red bull) f1owner", "mark mateschitz (red bull-bora) cycowner", "max verstappen f1"], ["john elkann (ferrari) f1owner", "ferrari cars"], ["jim ratcliffe (mercedes) f1owner", "mercedes cars"], ["taylor swift", "travis kelce"], ["donald trump", "jd vance", "usa country", "usa gdp", "usa debt"], ["andy burnham", "keir starmer", "uk country", "uk gdp", "uk debt"], ["king charles iii", "crown estate (uk landowner)", "uk country"], ["emmanuel macron", "france country", "france gdp"], ["narendra modi", "india country", "india gdp"], ["vladimir putin", "russia country", "russia gdp"], ["xi jinping", "china country", "china gdp", "china debt"], ["sanae takaichi", "japan country", "japan gdp", "japan debt"], ["friedrich merz", "germany country", "germany gdp"], ["giorgia meloni", "italy country", "italy gdp"], ["volodymyr zelensky", "ukraine country", "ukraine gdp"], ["mark carney", "canada country", "canada gdp"], ["luiz lula", "brazil country", "brazil gdp"], ["anthony albanese", "australia country", "australia gdp"], ["pedro sanchez", "spain country", "spain gdp"], ["lee jae-myung", "south korea country", "south korea gdp", "samsung electronics"], ["tsmc", "taiwan country"], ["saudi aramco", "swf saudi pif", "saudi arabia country"], ["swf norway", "norway country"]];
   // ── Related strip in the popup ─────────────────────────────────────
   // Built once, lazily, from CELEB_DB in file order. sub = the sub-section label the entry sits in.
   let _relIndex = null;
@@ -3482,6 +3483,17 @@
         + '<span style="color:#aaa;white-space:nowrap">' + escHtml(formatWealth(e.wealth)) + '</span></div>';
     };
     let html = '';
+    // 0) Hand-picked connections (owner to club, leader to country, founder to company ...)
+    const linked = new Set();
+    LINK_GROUPS.forEach(function(g) { if (g.indexOf(me.key) >= 0) g.forEach(function(k) { if (k !== me.key) linked.add(k); }); });
+    if (linked.size) {
+      const byKey = {}; idx.forEach(function(e) { byKey[e.key] = e; });
+      const conn = Array.from(linked).map(function(k) { return byKey[k]; }).filter(Boolean).slice(0, 6);
+      if (conn.length) {
+        html += '<div style="font-size:11px;color:#888;text-transform:uppercase;letter-spacing:1px;margin:10px 0 6px;text-align:left">Connected</div>';
+        conn.forEach(function(e) { html += chip(e); });
+      }
+    }
     // 1) Same sub-section: the entry just above and just below by value
     if (me.sub) {
       const mates = idx.filter(function(e) { return e.sub === me.sub && e.key !== me.key; }).sort(function(a, b) { return a.wealth - b.wealth; });
