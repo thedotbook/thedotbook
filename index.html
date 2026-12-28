@@ -1279,7 +1279,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=4c68a9ae"></script>
+<script src="data.js?v=5ad87e24"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -3418,6 +3418,7 @@
     var f = n.split('\u00b7')[0].trim();
     if (/^Career/.test(f)) return null;
     if (/estimate|not audited|informed|approx/i.test(n)) return 'Estimate';
+    if (/^Politics \u00b7 Party/.test(n)) return /reported/i.test(n) ? 'Reported' : 'Official';
     if (f === 'Tax') return /ProPublica/.test(n) ? 'Reported' : 'Official';
     var OFF = ['Index','Country','Nation','National Debt','Defence','Nuclear','Net Zero'];
     var REP = ['Billionaire','Top 20','Property','Corporate','Tech','Business','Tech & Business','Sovereign Wealth Fund','Media','Finance','Institution','Gaming'];
