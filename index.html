@@ -807,6 +807,33 @@
   @keyframes bookGlow{0%,100%{filter:drop-shadow(0 0 14px rgba(167,139,250,.35))}50%{filter:drop-shadow(0 0 34px rgba(255,213,74,.6))}}
   #s-open{filter:drop-shadow(0 0 30px rgba(120,140,255,.25))}
 </style>
+<style id="searchfix">
+  #search-row{align-items:stretch;flex-wrap:nowrap!important}
+  #search-row>div:first-child{flex:1 1 auto!important;min-width:0}
+  #name-input{height:52px;font-size:17px!important;padding:10px 44px 10px 14px!important;width:100%;box-sizing:border-box}
+  #name-input::placeholder{font-size:14px!important}
+  #go-btn,#mic-btn{width:52px!important;min-width:52px!important;height:52px;padding:0!important;font-size:22px!important;flex:0 0 52px!important;display:flex;align-items:center;justify-content:center}
+  #mic-btn{background:#111111;border:1px solid #666666;border-radius:8px}
+  #go-btn{background:#ffffff;border:1px solid #ffffff;border-radius:8px}
+  #try-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #try-chips .try-label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#888888}
+  .try-chip{padding:7px 12px;border:1px solid #444444;border-radius:999px;font-size:13px;cursor:pointer;color:#dddddd;background:#111111}
+  .try-chip:active{background:#333333}
+  #amount-options summary{font-size:12px;color:#888888;cursor:pointer;padding:6px 0;list-style:none}
+  #amount-options summary::before{content:"\25B8  "}
+  #amount-options[open] summary::before{content:"\25BE  "}
+  #suggest-box{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#0d0d0d;border:1px solid #888888;border-radius:10px;z-index:500;max-height:55vh;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.7)}
+  .sg-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid #222222;cursor:pointer;min-height:24px}
+  .sg-item:last-child{border-bottom:none}
+  .sg-item:active,.sg-item.sel{background:#222222}
+  .sg-name{font-size:16px;color:#ffffff;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sg-name small{display:block;font-size:11px;color:#888888;overflow:hidden;text-overflow:ellipsis}
+  .sg-val{font-size:13px;color:#f5c542;white-space:nowrap;text-align:right}
+  @media (max-width:600px){
+    #name-input{padding:10px 44px 10px 14px!important;font-size:17px!important}
+    #go-btn,#mic-btn{padding:0!important;font-size:22px!important}
+  }
+</style>
 </head>
 <body>
 
@@ -985,44 +1012,29 @@
 <main>
 
   <!-- Table -->
-  <div class="table-card">
-    <div class="table-header">
-      <div class="table-header-label">The Dollar Book</div>
-      <div style="display:flex;gap:12px;align-items:center">
-        <button id="sort-toggle" onclick="toggleSort()" style="background:#333333;color:#ffffff;border:1px solid #555555;padding:5px 12px;border-radius:4px;font-size:11px;letter-spacing:1px;cursor:pointer;text-transform:uppercase"><span class="ds">S</span> Wealth</button>
-        <div style="font-size:10px;color:#888888;letter-spacing:1px">Sources: named public data · Estimates · Illustrative only</div>
-        <div id="entry-count"></div>
-      </div>
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Page#</th>
-          <th>NAME</th>
-          <th>Source</th>
-        </tr>
-      </thead>
-      <tbody id="table-body"></tbody>
-    </table>
-    <div class="show-more" id="show-more-btn" onclick="toggleShowAll()" style="display:none"></div>
-  </div>
-
-  <!-- Quiz -->
-  <a href="quiz.html" style="display:block;margin:18px 0;padding:14px 16px;border:1px solid #a78bfa;border-radius:10px;text-align:center;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#2a1a5e,#0b0b14);box-shadow:0 0 18px rgba(167,139,250,.3);letter-spacing:3px;text-transform:uppercase;font-size:12px">&#10068; Take the Quiz &nbsp;&#8599;<br><span style="letter-spacing:0;text-transform:none;font-size:12px;color:#a8a8a8;font-style:italic">Ten questions from every section of the book</span></a>
-
   <!-- Calculator -->
   <div class="card">
     <div class="card-label">Search the Book</div>
     <div class="form-group">
-      <div class="row">
+      <div class="row" id="search-row">
         <div style="flex:1;position:relative;display:flex;align-items:center">
-          <input type="text" id="name-input" autocomplete="off" placeholder="e.g. Taylor Swift, Apple, Nigeria" style="flex:1;padding-right:36px" oninput="toggleClearBtn()" />
-          <span id="clear-search-btn" onclick="clearSearchInput()" style="display:none;position:absolute;right:8px;cursor:pointer;font-size:18px;color:#555555;line-height:1;user-select:none" title="Clear">✕</span>
+          <input type="text" id="name-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search a name, club or country" style="flex:1;padding-right:44px" oninput="toggleClearBtn();liveSuggest()" onfocus="liveSuggest()" />
+          <span id="clear-search-btn" onclick="clearSearchInput()" style="display:none;position:absolute;right:6px;cursor:pointer;font-size:20px;color:#888888;line-height:1;user-select:none;padding:8px" title="Clear">&#10005;</span>
+          <div id="suggest-box" style="display:none"></div>
         </div>
-        <button onclick="lookupCelebrity()" title="Search" style="width:auto;padding:12px 14px;letter-spacing:0;font-size:18px;flex-shrink:0">🔍</button>
-        <button id="mic-btn" onclick="toggleSpeech()" title="Speak a name" style="width:auto;padding:12px 14px;letter-spacing:0;font-size:18px;flex-shrink:0;background:transparent;border:1.5px solid #333333;border-radius:6px;color:#555555;cursor:pointer;transition:all 0.2s">🎤</button>
+        <button id="go-btn" onclick="lookupCelebrity()" title="Search" aria-label="Search">&#128269;</button>
+        <button id="mic-btn" onclick="toggleSpeech()" title="Speak a name" aria-label="Speak a name">&#127908;</button>
       </div>
-      <div class="row">
+      <div id="try-chips"><span class="try-label">Try</span>
+        <span class="try-chip" onclick="trySearch('Taylor Swift')">Taylor Swift</span>
+        <span class="try-chip" onclick="trySearch('Apple')">Apple</span>
+        <span class="try-chip" onclick="trySearch('Arsenal')">Arsenal</span>
+        <span class="try-chip" onclick="trySearch('Japan')">Japan</span>
+        <span class="try-chip" onclick="trySearch('Labour')">Labour</span>
+      </div>
+      <details id="amount-options">
+        <summary>Entering your own amount? Set currency &amp; units</summary>
+        <div class="row" style="margin-top:8px">
         <select id="currency-select" style="flex:2">
           <option value="USD">🇺🇸 USD — US Dollar</option>
           <option value="BTC">₿ BTC — Bitcoin</option>
@@ -1057,7 +1069,9 @@
           <option value="trillions">Trillions</option>
         </select>
       </div>
-      <div id="rate-status" style="font-size:11px;color:#333333;text-align:right;margin-top:-6px"></div>
+        </div>
+      </details>
+      <div id="rate-status" style="font-size:12px;color:#888888;text-align:left"></div>
     </div>
   </div>
 
@@ -1082,6 +1096,37 @@
     <button id="save-my-entry-btn" class="add-to-list-btn" onclick="saveCurrentResultAsMyEntry()" style="display:none;margin-top:8px">📖 Save as My Own Entry (permanent)</button>
   </div>
 
+  <!-- Club / team search results -->
+  <div id="club-results-card" class="card">
+    <div class="card-label" id="club-results-label">Results</div>
+    <div id="club-results-list"></div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <div class="table-header-label">The Dollar Book</div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <button id="sort-toggle" onclick="toggleSort()" style="background:#333333;color:#ffffff;border:1px solid #555555;padding:5px 12px;border-radius:4px;font-size:11px;letter-spacing:1px;cursor:pointer;text-transform:uppercase"><span class="ds">S</span> Wealth</button>
+        <div style="font-size:10px;color:#888888;letter-spacing:1px">Sources: named public data · Estimates · Illustrative only</div>
+        <div id="entry-count"></div>
+      </div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Page#</th>
+          <th>NAME</th>
+          <th>Source</th>
+        </tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+    <div class="show-more" id="show-more-btn" onclick="toggleShowAll()" style="display:none"></div>
+  </div>
+
+  <!-- Quiz -->
+  <a href="quiz.html" style="display:block;margin:18px 0;padding:14px 16px;border:1px solid #a78bfa;border-radius:10px;text-align:center;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#2a1a5e,#0b0b14);box-shadow:0 0 18px rgba(167,139,250,.3);letter-spacing:3px;text-transform:uppercase;font-size:12px">&#10068; Take the Quiz &nbsp;&#8599;<br><span style="letter-spacing:0;text-transform:none;font-size:12px;color:#a8a8a8;font-style:italic">Ten questions from every section of the book</span></a>
+
   <!-- My Own Entries -->
   <div class="watchlist-card" id="my-entries-card">
     <div class="watchlist-header">
@@ -1092,12 +1137,6 @@
       Add anyone you like — a friend, a colleague, yourself — using "Search the Book" with a manual wealth amount, then tap "Save as My Own Entry". They'll appear in the main table below, permanently, only on this device.
     </div>
     <div id="my-entries-list"></div>
-  </div>
-
-  <!-- Club / team search results -->
-  <div id="club-results-card" class="card">
-    <div class="card-label" id="club-results-label">Results</div>
-    <div id="club-results-list"></div>
   </div>
 
   <!-- Watchlist -->
@@ -6089,6 +6128,59 @@
     }
   }
 
+  // ── Live suggestions while typing ───────────────────────
+  let sgTimer=null, sgIdx=-1;
+  function hideSuggest(){clearTimeout(sgTimer);const b=document.getElementById('suggest-box'); if(b){b.style.display='none';b.innerHTML='';} sgIdx=-1;}
+  function liveSuggest(){
+    clearTimeout(sgTimer);
+    sgTimer=setTimeout(function(){
+      const box=document.getElementById('suggest-box');
+      const raw=document.getElementById('name-input').value.trim();
+      if(raw.length<2){hideSuggest();return;}
+      ensureNameIndexes();
+      const want=normPersonName(raw); const toks=want.split(' ').filter(Boolean);
+      if(!toks.length){hideSuggest();return;}
+      const out=[];
+      for(const [n,key] of displayNameIndex){
+        const nt=n.split(' ');
+        let sc=null;
+        if(n===want) sc=0;
+        else if(n.startsWith(want)) sc=1;
+        else if(toks.every(t=>nt.some(x=>x.startsWith(t)))) sc=2;
+        if(sc!==null) out.push({key:key,sc:sc,w:CELEB_DB[key].wealth||0});
+      }
+      out.sort((a,b)=>a.sc-b.sc||b.w-a.w);
+      const top=out.slice(0,6);
+      if(!top.length){hideSuggest();return;}
+      box.innerHTML=top.map(function(x,i){
+        const v=CELEB_DB[x.key]; const parts=(v.note||'').split(' \u00b7 ');
+        const sub=parts.slice(0,2).join(' \u00b7 ');
+        let val='';
+        try{ val=formatWealth(v.wealth)+' \u00b7 p.'+getPage(v.wealth).toLocaleString(); }catch(e){}
+        return '<div class="sg-item" data-key="'+escHtml(x.key)+'"><div class="sg-name">'+escHtml(cleanDisplayName(x.key))+'<small>'+escHtml(sub)+'</small></div><div class="sg-val">'+escHtml(val)+'</div></div>';
+      }).join('');
+      box.style.display='block'; sgIdx=-1;
+    },120);
+  }
+  function trySearch(t){const i=document.getElementById('name-input');i.value=t;toggleClearBtn();hideSuggest();lookupCelebrity();}
+  document.addEventListener('click',function(e){
+    const it=e.target.closest&&e.target.closest('.sg-item');
+    if(it){const key=it.getAttribute('data-key');const i=document.getElementById('name-input');i.value=cleanDisplayName(key);toggleClearBtn();hideSuggest();lookupCelebrity();return;}
+    if(!(e.target.closest&&e.target.closest('#name-input'))) hideSuggest();
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.target&&e.target.id==='name-input'){
+      const items=document.querySelectorAll('#suggest-box .sg-item');
+      if(e.key==='Enter'){e.preventDefault();hideSuggest();lookupCelebrity();}
+      else if(e.key==='Escape'){hideSuggest();}
+      else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&items.length){
+        e.preventDefault(); sgIdx=(sgIdx+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;
+        items.forEach((n,i)=>n.classList.toggle('sel',i===sgIdx));
+        document.getElementById('name-input').value=cleanDisplayName(items[sgIdx].getAttribute('data-key'));
+      }
+    }
+  });
+
   function toggleClearBtn() {
     const val = document.getElementById('name-input').value;
     document.getElementById('clear-search-btn').style.display = val.length > 0 ? 'block' : 'none';
@@ -6097,6 +6189,7 @@
     document.getElementById('name-input').value = '';
     document.getElementById('clear-search-btn').style.display = 'none';
     document.getElementById('name-input').focus();
+    hideSuggest();
   }
 
   async function botSearchAndOffer(name) {
