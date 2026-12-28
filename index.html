@@ -933,9 +933,9 @@
   <div onclick="adminTap()" style="position:absolute;top:14px;right:14px;width:14px;height:14px;border-radius:50%;background:#1a1a1a;border:1px solid #333333;z-index:100;cursor:pointer"></div>
   <div class="eyebrow">A Book of Perspective</div>
   <h1>The Dollar Book</h1>
-  <div class="subtitle">Elon Musk just became the world's first trillionaire — see exactly where he sits</div>
+  <div class="subtitle">Elon Musk became the world's first trillionaire in June 2026 — see exactly where he sits now</div>
   <div style="margin-top:8px;font-size:13px;color:#aaaaaa">Every $ sign is $1 Million &middot; Every page holds 3,000 $ signs &middot; Page 1 to Page 334 = $1 Trillion</div>
-  <div id="elon-live-banner" style="margin-top:6px;font-size:13px;color:#aaaaaa;font-style:italic">SpaceX IPO · Nasdaq · 12 Jun 2026 · Ticker: SPCX · World First Trillionaire · Now <span id="elon-live-figure">~$790B</span></div>
+  <div id="elon-live-banner" style="margin-top:6px;font-size:13px;color:#aaaaaa;font-style:italic">SpaceX IPO · Nasdaq · 12 Jun 2026 · Ticker: SPCX · World First Trillionaire (June 2026) · Now <span id="elon-live-figure">~$969B</span></div>
 
   <!-- Reveal strip -->
   <div id="reveal-strip" onclick="revealAnswer()" style="cursor:pointer;margin:12px auto 0;max-width:480px;background:rgba(0,0,0,0.9);border:1.5px solid #333333;border-radius:8px;padding:12px 20px;text-align:center">
@@ -1279,7 +1279,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=87cbaa3d"></script>
+<script src="data.js?v=3078d69c"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -8259,14 +8259,14 @@
       const spcxPrice = data.spcx || 0;
 
       if (tslaPrice && tslaPrice > 0) {
-        // Forbes methodology (as of July 2026):
+        // Forbes methodology (recalibrated 28 Dec 2026):
         // Tesla: 636M shares × live price
         // SpaceX: Forbes values at ~$500B (their own private valuation, not live SPCX stock)
         // xAI/X/Neuralink/Boring: ~$50B
         // Note: Forbes does NOT simply use SPCX stock price — they use their own valuation
         const teslaShares = 636000000;
         const teslaValue = Math.round((tslaPrice * teslaShares) / 1000000);
-        const spacexForbesValue = 500000; // Forbes private valuation ~$500B
+        const spacexForbesValue = 669000; // calibrated to Forbes real-time (27 Dec 2026: $969B total)
         const otherAssets = 50000;
         const totalWealth = teslaValue + spacexForbesValue + otherAssets;
         const display = formatWealth(totalWealth);
