@@ -960,35 +960,17 @@
   <div onclick="adminTap()" style="position:absolute;top:14px;right:14px;width:14px;height:14px;border-radius:50%;background:#1a1a1a;border:1px solid #333333;z-index:100;cursor:pointer"></div>
   <div class="eyebrow">A Book of Perspective</div>
   <h1>The Dollar Book</h1>
-  <div class="subtitle">Elon Musk became the world's first trillionaire in June 2026 — see exactly where he sits now</div>
   <div style="margin-top:8px;font-size:13px;color:#aaaaaa">Every $ sign is $1 Million &middot; Every page holds 3,000 $ signs &middot; Page 1 to Page 334 = $1 Trillion</div>
   <div id="elon-live-banner" style="margin-top:6px;font-size:13px;color:#aaaaaa;font-style:italic">SpaceX IPO · Nasdaq · 12 Jun 2026 · Ticker: SPCX · World First Trillionaire (June 2026) · Now <span id="elon-live-figure">~$969B</span></div>
 
-  <!-- Reveal strip -->
-  <div id="reveal-strip" onclick="revealAnswer()" style="cursor:pointer;margin:12px auto 0;max-width:480px;background:rgba(0,0,0,0.9);border:1.5px solid #333333;border-radius:8px;padding:12px 20px;text-align:center">
-    <div id="reveal-question">
-      <div style="font-size:13px;letter-spacing:1px;color:#ffffff;margin-bottom:4px">💭 Guess which page Elon Musk is on?</div>
-      <div style="font-size:11px;color:#aaaaaa;letter-spacing:1px">The book goes from $1 Million → $1 Trillion &nbsp;·&nbsp; tap to reveal</div>
-    </div>
-    <div id="reveal-answer" style="display:none;margin-top:14px;border-top:1px solid #444444;padding-top:14px">
-      <div id="reveal-page-number" style="font-size:28px;font-weight:bold;color:#ffffff;letter-spacing:2px;"></div>
-      <div id="reveal-page-label" style="font-size:12px;color:#aaaaaa;margin:6px 0 12px;letter-spacing:1px"></div>
-      <div style="display:flex;justify-content:center;gap:0;flex-wrap:wrap;margin-top:8px" id="reveal-examples"></div>
-      <div style="font-size:10px;color:#aaaaaa;margin-top:10px;letter-spacing:1px">Most famous people are near page 1 &nbsp;·&nbsp; Musk is near the end of the book</div>
-      <div style="margin-top:12px;font-size:11px;color:#aaaaaa;letter-spacing:1px">tap to close ✕</div>
-    </div>
-  </div>
-
-  <div class="disclaimer" style="padding:6px 16px;margin-top:6px">
-    <div class="disclaimer-body" style="font-size:11px;color:#aaaaaa;margin:0">
-      Public estimates only · Not financial advice · <a href="sources.html" style="color:#ffffff;text-decoration:underline">Sources &amp; Notices</a> &nbsp;<span onclick="openDisclaimerPopup()" style="color:#ffffff;text-decoration:underline;cursor:pointer;letter-spacing:1px;font-weight:bold">more info &amp; DYOR ›</span>
-    </div>
+  <div class="disclaimer" style="padding:4px 16px;margin-top:8px">
+    <div class="disclaimer-body" style="margin:0"><button onclick="openDisclaimerPopup()" style="background:transparent;border:1px solid #555555;color:#cccccc;border-radius:999px;padding:8px 16px;font-size:12px;letter-spacing:1px;cursor:pointer;width:auto;min-width:0;max-width:none;height:auto">&#9432; Legal information &amp; resources</button></div>
   </div>
 
   <!-- Disclaimer popup -->
   <div id="disclaimer-popup" onclick="closeDisclaimerPopup()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;padding:20px 0;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">
     <div onclick="event.stopPropagation()" style="background:#1a1a1a;border:1.5px solid #ffffff;border-radius:10px;padding:28px 28px 22px;max-width:420px;margin:auto;box-sizing:border-box;width:calc(100% - 40px);text-align:left;position:relative">
-      <div style="font-size:13px;font-weight:bold;letter-spacing:2px;color:#ffffff;text-transform:uppercase;margin-bottom:14px">⚠ About these figures</div>
+      <div style="font-size:13px;font-weight:bold;letter-spacing:2px;color:#ffffff;text-transform:uppercase;margin-bottom:14px">&#9432; Legal information &amp; resources</div>
       <div style="font-size:13px;color:#cccccc;line-height:1.8;margin-bottom:14px">
         All wealth figures are <strong style="color:#ffffff">estimates based on public information</strong> (Forbes, Sunday Times Rich List, press reports) at the time of publication. They have <strong style="color:#ffffff">not been independently verified</strong> and are provided purely for <strong style="color:#ffffff">entertainment and perspective</strong>.<br><br>
         These figures are <strong style="color:#ffffff">manually updated periodically</strong> and do <strong style="color:#ffffff">not update automatically</strong>. Actual wealth may differ significantly — particularly for those whose wealth is tied to share prices, which can change daily.<br><br>
@@ -1000,6 +982,11 @@
       <div style="border-top:1px solid #555555;padding-top:14px;font-size:12px;color:#aaaaaa;line-height:1.7">
         Not financial, investment, or legal advice.<br>
         <strong style="color:#ffffff">Do Your Own Research · DYOR</strong>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+          <a href="sources.html" style="color:#ffffff;text-decoration:underline">Sources &amp; Notices &mdash; where and when the figures come from</a>
+          <a href="privacy.html" style="color:#ffffff;text-decoration:underline">Privacy Policy &amp; Corrections</a>
+          <a href="schools.html" style="color:#ffffff;text-decoration:underline">For schools &amp; teachers</a>
+        </div>
       </div>
       <div onclick="closeDisclaimerPopup()" style="position:absolute;top:12px;right:16px;color:#ffffff;font-size:22px;cursor:pointer;line-height:1;font-weight:bold">✕</div>
     </div>
@@ -1011,13 +998,15 @@
 
 <main>
 
+  <!-- Quiz -->
+  <a href="quiz.html" style="display:block;margin:0 0 16px;padding:14px 16px;border:1px solid #a78bfa;border-radius:10px;text-align:center;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#2a1a5e,#0b0b14);box-shadow:0 0 18px rgba(167,139,250,.3);letter-spacing:3px;text-transform:uppercase;font-size:12px">&#10068; Take the Quiz &nbsp;&#8599;<br><span style="letter-spacing:0;text-transform:none;font-size:12px;color:#a8a8a8;font-style:italic">Ten questions from every section of the book</span></a>
+
   <!-- Table -->
   <div class="table-card">
     <div class="table-header">
       <div class="table-header-label">The Dollar Book</div>
       <div style="display:flex;gap:12px;align-items:center">
         <button id="sort-toggle" onclick="toggleSort()" style="background:#333333;color:#ffffff;border:1px solid #555555;padding:5px 12px;border-radius:4px;font-size:11px;letter-spacing:1px;cursor:pointer;text-transform:uppercase"><span class="ds">S</span> Wealth</button>
-        <div style="font-size:10px;color:#888888;letter-spacing:1px">Sources: named public data · Estimates · Illustrative only</div>
         <div id="entry-count"></div>
       </div>
     </div>
@@ -1034,15 +1023,12 @@
     <div class="show-more" id="show-more-btn" onclick="toggleShowAll()" style="display:none"></div>
   </div>
 
-  <!-- Quiz -->
-  <a href="quiz.html" style="display:block;margin:18px 0;padding:14px 16px;border:1px solid #a78bfa;border-radius:10px;text-align:center;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#2a1a5e,#0b0b14);box-shadow:0 0 18px rgba(167,139,250,.3);letter-spacing:3px;text-transform:uppercase;font-size:12px">&#10068; Take the Quiz &nbsp;&#8599;<br><span style="letter-spacing:0;text-transform:none;font-size:12px;color:#a8a8a8;font-style:italic">Ten questions from every section of the book</span></a>
-
   <!-- Calculator -->
   <div class="card">
     <div class="form-group">
       <div class="row" id="search-row">
         <div style="flex:1;position:relative;display:flex;align-items:center">
-          <input type="text" id="name-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search the Book: name, club or country" style="flex:1;padding-right:44px" oninput="toggleClearBtn();liveSuggest()" onfocus="liveSuggest()" />
+          <input type="text" id="name-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search the Book" style="flex:1;padding-right:44px" oninput="toggleClearBtn();liveSuggest()" onfocus="liveSuggest()" />
           <span id="clear-search-btn" onclick="clearSearchInput()" style="display:none;position:absolute;right:6px;cursor:pointer;font-size:20px;color:#888888;line-height:1;user-select:none;padding:8px" title="Clear">&#10005;</span>
           <div id="suggest-box" style="display:none"></div>
         </div>
@@ -1141,13 +1127,7 @@
 
   <!-- Formula -->
   <footer>
-    The Dollar Book<br>
-    Figures come from named public sources and many are estimates, for illustration only.<br>
-    Not financial advice. Figures fluctuate constantly. DYOR.<br>
-    Free to use, run informally on a not-for-profit basis. Any future support goes toward keeping it accurate and online.<br>
-    Net Zero and climate transition figures are best-available estimates — sources vary widely.<br>
-    <a href="privacy.html" style="color:#888888;text-decoration:underline">Privacy Policy &amp; Corrections</a><br>
-    <a href="schools.html" style="color:#888888;text-decoration:underline">For schools &amp; teachers</a><br>
+    <button onclick="openDisclaimerPopup()" style="background:transparent;border:1px solid #555555;color:#cccccc;border-radius:999px;padding:8px 16px;font-size:12px;letter-spacing:1px;cursor:pointer;width:auto;min-width:0;max-width:none;height:auto">&#9432; Legal information &amp; resources</button><br>
     <span id="admin-trigger" onclick="adminTap()" style="cursor:default;user-select:none;color:inherit">The Dollar Book concept © Kevin Cook 2026</span>
   </footer>
 
