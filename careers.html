@@ -236,11 +236,13 @@
   // ---------- jobs by qualification (UK) ----------
   // Level you need to START: 0 GCSEs / no formal qualifications, 1 apprenticeship or college, 2 A-levels, 3 degree. 'x' = no fixed route (left out of this view).
   var QUAL_OVERRIDE = {'Headteacher':3,'SENCO':3,'Insolvency Practitioner':3,'Army Chaplain':3,'Investment Banker':3,'IT Support Technician':1,'Network Engineer':1,'Marine Engineer':1,'MOT Tester':1,'Care Worker/Support Worker':0,'Detective':1,'Product Manager':'x','Chief Executive Officer':'x','Charity CEO':'x','Local Councillor':'x','Private Estate Manager':'x','Translator/Interpreter':'x','Member of Parliament':'x','Unemployment/Universal Credit':'x','Mountain Rescue Team Leader/Commander':'x','League Two Footballer':'x','Championship Footballer':'x','Working Actor':'x','Working Musician':'x','Credit Controller':0,'Freight Forwarder':0,'Nursery Worker':1,'Youth Worker':1,'Police Officer':1,'Software Developer/Engineer':1,'Web Developer':1,'Cybersecurity Analyst':1,'Project Manager':1,'Veterinary Nurse':1,'Forester':1,'Farm Manager':1,'Graphic Designer':2,'Journalist':2,'Event Planner':2,'Hotel Manager':2,'Insurance Underwriter':2,'Insurance Broker':2,'Stockbroker':2,'Paralegal':2,'HR Manager':2,'Business Analyst':2,'Tax Advisor':2,'Recruitment Consultant':2,'Exam Marker/Moderator':3};
+  // Careers you cannot apply for straight after your results: they need years of experience, a promotion or further training first.
+  var QUAL_LATER = ["Master Mariner/Ship’s Captain", "Headteacher", "SENCO", "GP", "Psychiatrist", "Clinical Psychologist", "University Lecturer", "Oxbridge College Don/Fellow", "Educational Psychologist", "Notary Public", "Army Legal Officer", "Army Chaplain", "Armed Response/Firearms Officer", "Insolvency Practitioner", "Detective", "London Underground Driver", "MOT Tester", "EV Technician", "Nursery Manager", "GP Practice Manager", "Warehouse Manager", "Retail/Store Manager", "Betting Shop Manager", "Retail/Branch Bank Manager", "Restaurant Manager", "Hotel Manager", "Gym/Fitness Club Manager", "Golf Club Manager", "Operations Manager", "Marketing Manager", "Supply Chain Manager", "HR Manager", "Procurement Manager", "Farm Manager", "Vineyard/Viticulture Manager", "School Business Manager", "Sugar/Cocoa/Palm Oil Plantation Manager", "Marine/Harbour Pilot", "Royal Navy Submariner", "Auctioneer", "Event Planner", "Royal Household Butler/Household Staff", "Further Education College Lecturer", "Exam Marker/Moderator", "TV Camera Operator", "Set Designer", "Sports/Football Agent"];
   var QUAL_LEVELS = [
     { v: 0, t: 'GCSEs or no formal qualifications', n: 'Jobs you can start with GCSEs or straight from school' },
-    { v: 1, t: 'Apprenticeship or college', n: 'Adds jobs you can reach through an apprenticeship, NVQ or college course' },
-    { v: 2, t: 'A-levels', n: 'Adds jobs where A-levels are the usual next step' },
-    { v: 3, t: 'A degree', n: 'Adds jobs that usually need a degree' }
+    { v: 1, t: 'Apprenticeship or college', n: 'Jobs where an apprenticeship, NVQ or college course is the usual way in' },
+    { v: 2, t: 'A-levels', n: 'Jobs where A-levels are the usual way in, without needing a degree' },
+    { v: 3, t: 'A degree', n: 'Jobs that usually need a degree' }
   ];
   function entryLevel(j){
   var q=(j.d||[]).filter(function(s){return /^Qualifications:/.test(s)})[0];
@@ -261,16 +263,17 @@
   return 0;
 }
   function jobLevel(j) {
+    if (QUAL_LATER.indexOf(j.t) >= 0) return 'x';
     if (Object.prototype.hasOwnProperty.call(QUAL_OVERRIDE, j.t)) return QUAL_OVERRIDE[j.t];
     var l = entryLevel(j); return l === null ? 'x' : l;
   }
   function renderQuals() {
     var box = $('quals'), p = pack();
     if (!p || p.code !== 'UK' || state.view !== 'jobs') { box.style.display = 'none'; return; }
-    var h = '<p class="qh">What are you heading for? Pick your level and see the best-paid jobs open to you.</p><div class="qrow">';
+    var h = '<p class="qh">What are you heading for? Pick a level and see the best-paid jobs that start there.</p><div class="qrow">';
     QUAL_LEVELS.forEach(function (L) { h += '<button class="qb" data-lv="' + L.v + '" aria-pressed="' + (state.lv === L.v) + '">' + esc(L.t) + '</button>'; });
     h += '</div>';
-    if (state.lv >= 0) h += '<p class="qn">' + esc(QUAL_LEVELS[state.lv].n) + '. Based on the usual starting route in each job’s description, so a guide rather than a guarantee. Jobs with no fixed route are left out.</p>';
+    if (state.lv >= 0) h += '<p class="qn">' + esc(QUAL_LEVELS[state.lv].n) + '. Only jobs you can apply for once your results arrive, each listed once at the level you start from. Careers that need years of experience or more training first (ship’s captain, headteacher, GP…) are left out. Pay is typical for the job, not the starting salary. A guide, not a guarantee.</p>';
     box.innerHTML = h; box.style.display = '';
   }
 
@@ -278,7 +281,7 @@
     var p = pack(), q = state.q.trim().toLowerCase(), words = q ? q.split(/\s+/) : [];
     var out = p.jobs.map(function (j, i) { return { j: j, i: i }; }).filter(function (o) {
       if (state.cat !== 'All' && o.j.c !== state.cat) return false;
-      if (state.lv >= 0 && p.code === 'UK' && !(typeof o.j._lv === 'number' && o.j._lv <= state.lv)) return false;
+      if (state.lv >= 0 && p.code === 'UK' && !(typeof o.j._lv === 'number' && o.j._lv === state.lv)) return false;
       for (var w = 0; w < words.length; w++) if (o.j._lc.indexOf(words[w]) < 0) return false;
       return true;
     });
@@ -326,7 +329,7 @@
   }
   function renderJobs() {
     var list = filtered();
-    $('meta').textContent = list.length + (list.length === 1 ? ' job' : ' jobs') + (state.lv >= 0 ? ' open with ' + ['GCSEs or no formal qualifications', 'an apprenticeship or college', 'A-levels', 'a degree'][state.lv] + ', best paid first' : '') + ' · yellow = pay before tax · blue = take-home';
+    $('meta').textContent = list.length + (list.length === 1 ? ' job' : ' jobs') + (state.lv >= 0 ? ' that start with ' + ['GCSEs or no formal qualifications', 'an apprenticeship or college', 'A-levels', 'a degree'][state.lv] + ', best paid first' : '') + ' · yellow = pay before tax · blue = take-home';
     if (!list.length) { $('list').innerHTML = '<div class="empty">No jobs match that search. Try a shorter word, or choose “All”.</div>'; return; }
     var html = '';
     list.forEach(function (o) {
