@@ -834,6 +834,38 @@
     #go-btn,#mic-btn{padding:0!important;font-size:22px!important}
   }
 </style>
+<style id="frontfix">
+  /* slim sort bar */
+  #sort-bar{padding:8px 12px!important;gap:8px!important;flex-wrap:nowrap!important}
+  .sort-seg{display:flex;border:1px solid #666666;border-radius:8px;overflow:hidden}
+  .sort-seg button{background:#1a1a1a;color:#cccccc;border:none;border-radius:0;padding:0 18px;height:32px;min-width:0;max-width:none;width:auto;font-size:13px;letter-spacing:1px;cursor:pointer;text-transform:uppercase}
+  .sort-seg button.on{background:#ffffff;color:#000000;font-weight:bold}
+  #entry-count{font-size:13px}
+  /* bigger, bolder sections */
+  tr.sec-div td{padding:22px 14px!important;font-size:18px!important;letter-spacing:4px!important;font-weight:bold}
+  tr.sec-div:hover td{letter-spacing:5px!important}
+  tr.sec-div td::before{width:6px!important;top:14%!important;bottom:14%!important}
+  /* tighter header */
+  header .eyebrow{margin-bottom:0!important}
+  header .subtitle{display:none}
+  header h1{margin:0!important}
+  header>div[style*="Every $ sign"]{margin-top:4px!important}
+  header #elon-live-banner{margin-top:2px!important;font-size:12px!important;line-height:1.3}
+  header .disclaimer{margin-top:2px!important;padding:2px 16px!important}
+  header .disclaimer button{padding:5px 12px!important;font-size:11px!important}
+  /* slimmer quiz + search */
+  a[href="quiz.html"][style*="a78bfa"]{padding:9px 12px!important;margin-bottom:10px!important}
+  #search-row{gap:6px!important}
+  #name-input{height:38px!important;padding-top:4px!important;padding-bottom:4px!important;font-size:16px!important}
+  #go-btn,#mic-btn{width:40px!important;min-width:40px!important;height:38px!important;flex:0 0 40px!important;font-size:17px!important}
+  #name-input::placeholder{font-size:14px!important}
+  #name-input{padding-right:34px!important}
+  .card:has(#name-input){padding:8px!important}
+  .card:has(#name-input) .form-group{gap:0!important}
+  #rate-status:empty{display:none}
+  footer button{padding:6px 12px!important;font-size:10px!important;letter-spacing:1px!important}
+  footer{padding-bottom:70px!important}
+</style>
 </head>
 <body>
 
@@ -963,10 +995,6 @@
   <div style="margin-top:8px;font-size:13px;color:#aaaaaa">Every $ sign is $1 Million &middot; Every page holds 3,000 $ signs &middot; Page 1 to Page 334 = $1 Trillion</div>
   <div id="elon-live-banner" style="margin-top:6px;font-size:13px;color:#aaaaaa;font-style:italic">SpaceX IPO · Nasdaq · 12 Jun 2026 · Ticker: SPCX · World First Trillionaire (June 2026) · Now <span id="elon-live-figure">~$969B</span></div>
 
-  <div class="disclaimer" style="padding:4px 16px;margin-top:8px">
-    <div class="disclaimer-body" style="margin:0"><button onclick="openDisclaimerPopup()" style="background:transparent;border:1px solid #555555;color:#cccccc;border-radius:999px;padding:8px 16px;font-size:12px;letter-spacing:1px;cursor:pointer;width:auto;min-width:0;max-width:none;height:auto">&#9432; Legal information &amp; resources</button></div>
-  </div>
-
   <!-- Disclaimer popup -->
   <div id="disclaimer-popup" onclick="closeDisclaimerPopup()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;padding:20px 0;box-sizing:border-box;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain">
     <div onclick="event.stopPropagation()" style="background:#1a1a1a;border:1.5px solid #ffffff;border-radius:10px;padding:28px 28px 22px;max-width:420px;margin:auto;box-sizing:border-box;width:calc(100% - 40px);text-align:left;position:relative">
@@ -1003,12 +1031,11 @@
 
   <!-- Table -->
   <div class="table-card">
-    <div class="table-header">
-      <div class="table-header-label">The Dollar Book</div>
-      <div style="display:flex;gap:12px;align-items:center">
-        <button id="sort-toggle" onclick="toggleSort()" style="background:#333333;color:#ffffff;border:1px solid #555555;padding:5px 12px;border-radius:4px;font-size:11px;letter-spacing:1px;cursor:pointer;text-transform:uppercase"><span class="ds">S</span> Wealth</button>
-        <div id="entry-count"></div>
+    <div class="table-header" id="sort-bar">
+      <div class="sort-seg">
+        <button id="sort-wealth" onclick="setSort(false)" class="on"><span class="ds">S</span> Wealth</button><button id="sort-az" onclick="setSort(true)">A-Z</button>
       </div>
+      <div id="entry-count"></div>
     </div>
     <table>
       <thead>
@@ -1100,18 +1127,6 @@
   <div id="club-results-card" class="card">
     <div class="card-label" id="club-results-label">Results</div>
     <div id="club-results-list"></div>
-  </div>
-
-  <!-- My Own Entries -->
-  <div class="watchlist-card" id="my-entries-card">
-    <div class="watchlist-header">
-      <span class="watchlist-label">My Own Entries</span>
-      <span style="font-size:11px;color:#555555;cursor:pointer" onclick="document.getElementById('my-entries-help').style.display = document.getElementById('my-entries-help').style.display === 'none' ? 'block' : 'none'">ⓘ what's this?</span>
-    </div>
-    <div id="my-entries-help" style="display:none;padding:10px 20px;font-size:12px;color:#555555;font-style:italic;border-bottom:1px solid #e8e8e8">
-      Add anyone you like — a friend, a colleague, yourself — using "Search the Book" with a manual wealth amount, then tap "Save as My Own Entry". They'll appear in the main table below, permanently, only on this device.
-    </div>
-    <div id="my-entries-list"></div>
   </div>
 
   <!-- Watchlist -->
@@ -3603,16 +3618,15 @@
   }
 
   let sortAlpha = false;
-  function toggleSort() {
-    sortAlpha = !sortAlpha;
-    const btn = document.getElementById('sort-toggle');
-    if (btn) {
-      if (sortAlpha) btn.textContent = 'A-Z'; else btn.innerHTML = '<span class="ds">S</span> Wealth';
-      btn.style.background = sortAlpha ? '#ffffff' : '#333333';
-      btn.style.color = sortAlpha ? '#000000' : '#ffffff';
-    }
+  function setSort(alpha) {
+    if (sortAlpha === alpha) return;
+    sortAlpha = alpha;
+    const w = document.getElementById('sort-wealth'), z = document.getElementById('sort-az');
+    if (w) w.classList.toggle('on', !alpha);
+    if (z) z.classList.toggle('on', alpha);
     renderTable();
   }
+  function toggleSort() { setSort(!sortAlpha); }
   const collapsedSections = new Set(['Individual Wealth', 'Global Perspective', 'Career Guide', 'Politics', 'Religion']); // start all five collapsed
 
   // Nested Football collapsible sections, within the Sport category
