@@ -4464,6 +4464,8 @@
     if (person._top20) return 'The Twenty Wealthiest People on Earth';
     const n = (person.note || '').toLowerCase();
     const nm = (person.name || '').toLowerCase();
+    // Notes that start 'Music ·' belong in Music (e.g. 'Roc Nation ·' must not trip the Nations rule).
+    if (n.startsWith('music ·') && !n.includes('historical')) return 'Music';
     // Explicit "Sport · ..." notes are checked first, before any of the later
     // substring heuristics below. Without this, a note like "Sport · Cycling ·
     // Road Racing · ... · UAE Team Emirates XRG · ..." gets miscategorized:
