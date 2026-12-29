@@ -1307,7 +1307,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=72fa050d"></script>
+<script src="data.js?v=300ae120"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -3446,6 +3446,7 @@
     var f = n.split('\u00b7')[0].trim();
     if (/^Career/.test(f)) return null;
     if (/estimate|not audited|informed|approx/i.test(n)) return 'Estimate';
+    if (/^Sport \u00b7 (Football|NFL|NBA|MLB|NHL) \u00b7 (Club|Franchise) value/.test(n) && !/estimate/i.test(n)) return 'Reported';
     if (/^Politics \u00b7 Party/.test(n)) return /reported/i.test(n) ? 'Reported' : 'Official';
     if (f === 'Tax') return /ProPublica/.test(n) ? 'Reported' : 'Official';
     var OFF = ['Index','Country','Nation','National Debt','Defence','Nuclear','Net Zero'];
@@ -3587,7 +3588,7 @@
     // simply doesn't apply here - showing one would be actively misleading.
     if (isIndexEntry) html += '<div style="font-size:13px;color:#aaa;margin-bottom:16px;line-height:1.5">A price level index, not money.<br>United States = 100, so a higher number means prices are higher.</div>';
     else if (!isCareerEntry) html += '<div style="font-size:13px;color:#aaa;margin-bottom:16px">Page <strong style="color:#fff">' + pg + '</strong> of 334</div>';
-    if (url) html += '<a href="' + sourceUrl(url) + '" target="_blank" rel="noopener" style="display:inline-block;background:#f9e74a;color:#000;font-weight:bold;font-size:13px;border-radius:20px;padding:8px 18px;text-decoration:none;margin-bottom:16px">' + (/worldbank\.org/.test(url) ? 'World Bank (CC BY 4.0)' : sourceLabel()) + ' &#8599;</a><br>';
+    if (url) html += '<a href="' + sourceUrl(url) + '" target="_blank" rel="noopener" style="display:inline-block;background:#f9e74a;color:#000;font-weight:bold;font-size:13px;border-radius:20px;padding:8px 18px;text-decoration:none;margin-bottom:16px">' + (/worldbank\.org/.test(url) ? 'World Bank (CC BY 4.0)' : /forbes\./.test(url) ? 'Forbes' : /si\.com/.test(url) ? 'Sports Illustrated (The Athletic figures)' : sourceLabel()) + ' &#8599;</a><br>';
     if (!isCareerEntry && !isIndexEntry) { html += '<div style="height:14px"></div>'; try { html += relBlock(name, wealthM, note); } catch (err) {} }
     if (isCareerEntry) {
       // Strip the leading "Career · Category · UK · Job Title ·" - the job
@@ -6116,6 +6117,73 @@
       await calculate();
     }
   }
+
+  // ── Team headers: green $ (valuation) and yellow Wiki buttons ──────────
+  let teamMap = null, teamMapSize = -1;
+  function buildTeamMap() {
+    const keys = Object.keys(CELEB_DB);
+    if (teamMap && teamMapSize === keys.length) return teamMap;
+    teamMap = new Map(); teamMapSize = keys.length;
+    let cur = null;
+    for (const k of keys) {
+      const v = CELEB_DB[k];
+      if (v._subgroup) {
+        cur = v.teamWiki ? { label: v._subgroup, v: v, squad: 0, n: 0 } : null;
+        if (cur) teamMap.set(v._subgroup, cur);
+        continue;
+      }
+      if (cur && v && typeof v.wealth === 'number' && v.note && !v._fixtureList) { cur.squad += v.wealth; cur.n++; }
+    }
+    return teamMap;
+  }
+  function teamShortName(label) {
+    return label.replace(/^(Football|AFLW|AFL|NFL|NBA|MLB|NHL)\s+\u2014\s*/, '').replace(/\s*\(.*$/, '').trim();
+  }
+  function decorateTeamRows() {
+    const tb = document.getElementById('table-body');
+    if (!tb) return;
+    const rows = tb.querySelectorAll('tr.subgroup-label:not([data-teamdeco])');
+    if (!rows.length) return;
+    const map = buildTeamMap();
+    rows.forEach(function(r) {
+      r.setAttribute('data-teamdeco', '1');
+      const lbl = r.getAttribute('data-sublabel') || '';
+      let t = map.get(lbl);
+      if (!t && window.TEAM_INFO) {
+        const mm = /^(NFL|NBA|MLB|NHL) \u2014 (.+)$/.exec(lbl);
+        const ti = mm && window.TEAM_INFO[mm[1] + '|' + mm[2]];
+        if (ti) t = { label: lbl, v: { teamValue: ti.v, teamNote: ti.note, teamUrl: ti.src, teamWiki: ti.wiki }, squad: 0, n: 0 };
+      }
+      if (!t) return;
+      const td = r.querySelector('td'); if (!td) return;
+      let name = teamShortName(t.label);
+      let value, note, url;
+      if (typeof t.v.teamValue === 'number') { value = t.v.teamValue; note = t.v.teamNote; url = t.v.teamUrl || ''; }
+      else {
+        value = Math.round(t.squad);
+        note = 'Sport \u00b7 Squad total \u00b7 No club valuation has been published for this team, so this is the combined net worth of the ' + t.n + ' people listed under it in the book. It is NOT the club\u2019s value. Estimate';
+        url = ''; name = name + ' \u2014 squad total';
+      }
+      const inner = td.innerHTML;
+      const btn = 'flex:0 0 auto;width:34px;min-width:34px;max-width:34px;height:34px;padding:0;';
+      td.style.paddingLeft = '8px'; td.style.paddingRight = '8px';
+      td.innerHTML = '<div style="display:flex;align-items:center;gap:8px">'
+        + '<span data-name="' + escHtml(name) + '" data-wealth="' + value + '" data-note="' + escHtml(note) + '" data-url="' + escHtml(url) + '" style="display:none"></span>'
+        + '<button onclick="event.stopPropagation();showWealthPopup(this.closest(\'td\'))" title="Open the team valuation" aria-label="Open the team valuation" style="' + btn + 'background:#2ecc71;color:#000000;border:none;font-weight:bold;font-size:15px;border-radius:50%;line-height:34px;text-align:center;cursor:pointer">$</button>'
+        + '<div style="flex:1;min-width:0;text-align:center">' + inner + '</div>'
+        + '<a href="' + sourceUrl(t.v.teamWiki) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open the source page" style="flex:0 0 auto;color:#000000;background:#f9e74a;font-weight:bold;font-size:11px;border-radius:14px;min-width:46px;height:28px;line-height:28px;text-align:center;text-decoration:none;padding:0 8px;box-sizing:border-box">' + sourceShortLabel() + '</a>'
+        + '</div>';
+    });
+  }
+  (function(){
+    function start(){
+      const tb = document.getElementById('table-body');
+      if (!tb) { setTimeout(start, 300); return; }
+      new MutationObserver(function(){ decorateTeamRows(); }).observe(tb, { childList: true, subtree: true });
+      decorateTeamRows();
+    }
+    start();
+  })();
 
   // ── Live suggestions while typing ───────────────────────
   let sgTimer=null, sgIdx=-1;
