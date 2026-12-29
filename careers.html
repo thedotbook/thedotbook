@@ -61,6 +61,12 @@
     .chip[aria-pressed=true] { background: var(--gold); color: #000; border-color: var(--gold); font-weight: bold; }
     .chip small { opacity: .65; margin-left: 4px; }
 
+    .quals { padding: 8px 0 2px; }
+    .quals .qh { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    .quals .qrow { display: flex; flex-wrap: wrap; gap: 6px; }
+    .quals .qb { background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; cursor: pointer; text-align: left; }
+    .quals .qb[aria-pressed=true] { background: var(--gold); color: #000; border-color: var(--gold); font-weight: bold; }
+    .quals .qn { font-size: 11px; color: var(--faint); margin: 6px 0 0; line-height: 1.4; }
     .meta { font-size: 11px; color: var(--faint); margin: 12px 0 8px; letter-spacing: .5px; }
 
     .job { border-bottom: 1px solid var(--line); }
@@ -142,6 +148,7 @@
   </div>
 
   <div id="chips" class="chips" aria-label="Job categories"></div>
+  <div id="quals" class="quals" style="display:none"></div>
   <div id="meta" class="meta"></div>
   <main id="list" aria-live="polite"></main>
   <div id="foot" class="foot"></div>
@@ -173,7 +180,7 @@
   ];
   window.CareerPacks = window.CareerPacks || {};
   var $ = function (id) { return document.getElementById(id); };
-  var state = { country: 'UK', cat: 'All', q: '', sort: 'az', view: 'jobs', open: -1 };
+  var state = { country: 'UK', cat: 'All', q: '', sort: 'az', view: 'jobs', open: -1, lv: -1 };
   var wikiOK = true;
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -203,7 +210,7 @@
   function d0(n) { return pack().sym + Math.round(n).toLocaleString(); }
 
   function chooseCountry(code) {
-    state.country = code; state.cat = 'All'; state.open = -1;
+    state.country = code; state.cat = 'All'; state.open = -1; state.lv = -1;
     store('dotbook_country', code);
     $('list').innerHTML = '<div class="empty">Loading&hellip;</div>';
     ensurePack(code).then(function () { prep(); render(); })
@@ -214,7 +221,7 @@
   function prep() {
     var p = pack();
     if (p._ready) return;
-    p.jobs.forEach(function (j) { j._th = p.takeHome(j.k); j._net = Math.round(j._th.net / 1000); j._lc = (j.t + ' ' + (j.s || '') + ' ' + j.c).toLowerCase(); });
+    p.jobs.forEach(function (j) { j._th = p.takeHome(j.k); j._net = Math.round(j._th.net / 1000); j._lc = (j.t + ' ' + (j.s || '') + ' ' + j.c).toLowerCase(); if (p.code === 'UK') j._lv = jobLevel(j); });
     p._ready = true;
   }
 
@@ -226,10 +233,52 @@
     $('q').parentNode.style.display = state.view === 'jobs' ? '' : 'none';
     $('chips').style.display = state.view === 'jobs' ? '' : 'none';
   }
+  // ---------- jobs by qualification (UK) ----------
+  // Level you need to START: 0 GCSEs / no formal qualifications, 1 apprenticeship or college, 2 A-levels, 3 degree. 'x' = no fixed route (left out of this view).
+  var QUAL_OVERRIDE = {'Headteacher':3,'SENCO':3,'Insolvency Practitioner':3,'Army Chaplain':3,'Investment Banker':3,'IT Support Technician':1,'Network Engineer':1,'Marine Engineer':1,'MOT Tester':1,'Care Worker/Support Worker':0,'Detective':1,'Product Manager':'x','Chief Executive Officer':'x','Charity CEO':'x','Local Councillor':'x','Private Estate Manager':'x','Translator/Interpreter':'x','Member of Parliament':'x','Unemployment/Universal Credit':'x','Mountain Rescue Team Leader/Commander':'x','League Two Footballer':'x','Championship Footballer':'x','Working Actor':'x','Working Musician':'x','Credit Controller':0,'Freight Forwarder':0,'Nursery Worker':1,'Youth Worker':1,'Police Officer':1,'Software Developer/Engineer':1,'Web Developer':1,'Cybersecurity Analyst':1,'Project Manager':1,'Veterinary Nurse':1,'Forester':1,'Farm Manager':1,'Graphic Designer':2,'Journalist':2,'Event Planner':2,'Hotel Manager':2,'Insurance Underwriter':2,'Insurance Broker':2,'Stockbroker':2,'Paralegal':2,'HR Manager':2,'Business Analyst':2,'Tax Advisor':2,'Recruitment Consultant':2,'Exam Marker/Moderator':3};
+  var QUAL_LEVELS = [
+    { v: 0, t: 'GCSEs or no formal qualifications', n: 'Jobs you can start with GCSEs or straight from school' },
+    { v: 1, t: 'Apprenticeship or college', n: 'Adds jobs you can reach through an apprenticeship, NVQ or college course' },
+    { v: 2, t: 'A-levels', n: 'Adds jobs where A-levels are the usual next step' },
+    { v: 3, t: 'A degree', n: 'Adds jobs that usually need a degree' }
+  ];
+  function entryLevel(j){
+  var q=(j.d||[]).filter(function(s){return /^Qualifications:/.test(s)})[0];
+  if(!q) return null;
+  var t=q.replace(/^Qualifications:\s*/,'').toLowerCase();
+  if(/^(no formal qualifications|no qualifications|no degree|no single fixed|no fixed|no formal)/.test(t)) return 0;
+  var soft=t.replace(/(no|without|not|nor)\s+(a\s+)?(university\s+)?degree( needed| required)?/g,' ')
+    .replace(/no university( needed)?/g,' ').replace(/degree\s+(is\s+)?(not always|not essential|isn.t)[a-z ]*/g,' ')
+    .replace(/degree[^→]{0,40}(helps|genuinely helps)/g,' ').replace(/(helps|help)[^→]{0,20}degree/g,' ')
+    .replace(/though a-levels? help/g,' ').replace(/a-levels? (help|helps)/g,' ')
+    .replace(/not always (required|essential)/g,' ').replace(/or equivalent/g,' ');
+  var degree=/degree|bachelor|master|phd|doctorate|pgce|llb|solicitor|chartered|medicine|pilot|\bsqe\b|\bmba\b|professional qualifying|qualified/.test(soft);
+  var altApp=/a-levels?\s+or\s+(a\s+)?(level\s*\d\s+)?apprentice/.test(soft)||/or an? (level \d )?apprenticeship/.test(soft);
+  if(degree&&!altApp) return 3;
+  if(altApp) return 1;
+  if(/a-levels?/.test(soft)) return 2;
+  if(/apprentice|nvq|level\s*[2-5]|btec|t-level|college|city & guilds|imi|cscs|ticket|cpcs|npors|certificate|diploma|course/.test(soft)) return 1;
+  return 0;
+}
+  function jobLevel(j) {
+    if (Object.prototype.hasOwnProperty.call(QUAL_OVERRIDE, j.t)) return QUAL_OVERRIDE[j.t];
+    var l = entryLevel(j); return l === null ? 'x' : l;
+  }
+  function renderQuals() {
+    var box = $('quals'), p = pack();
+    if (!p || p.code !== 'UK' || state.view !== 'jobs') { box.style.display = 'none'; return; }
+    var h = '<p class="qh">What are you heading for? Pick your level and see the best-paid jobs open to you.</p><div class="qrow">';
+    QUAL_LEVELS.forEach(function (L) { h += '<button class="qb" data-lv="' + L.v + '" aria-pressed="' + (state.lv === L.v) + '">' + esc(L.t) + '</button>'; });
+    h += '</div>';
+    if (state.lv >= 0) h += '<p class="qn">' + esc(QUAL_LEVELS[state.lv].n) + '. Based on the usual starting route in each job’s description, so a guide rather than a guarantee. Jobs with no fixed route are left out.</p>';
+    box.innerHTML = h; box.style.display = '';
+  }
+
   function filtered() {
     var p = pack(), q = state.q.trim().toLowerCase(), words = q ? q.split(/\s+/) : [];
     var out = p.jobs.map(function (j, i) { return { j: j, i: i }; }).filter(function (o) {
       if (state.cat !== 'All' && o.j.c !== state.cat) return false;
+      if (state.lv >= 0 && p.code === 'UK' && !(typeof o.j._lv === 'number' && o.j._lv <= state.lv)) return false;
       for (var w = 0; w < words.length; w++) if (o.j._lc.indexOf(words[w]) < 0) return false;
       return true;
     });
@@ -277,7 +326,7 @@
   }
   function renderJobs() {
     var list = filtered();
-    $('meta').textContent = list.length + (list.length === 1 ? ' job' : ' jobs') + ' · yellow = pay before tax · blue = take-home';
+    $('meta').textContent = list.length + (list.length === 1 ? ' job' : ' jobs') + (state.lv >= 0 ? ' open with ' + ['GCSEs or no formal qualifications', 'an apprenticeship or college', 'A-levels', 'a degree'][state.lv] + ', best paid first' : '') + ' · yellow = pay before tax · blue = take-home';
     if (!list.length) { $('list').innerHTML = '<div class="empty">No jobs match that search. Try a shorter word, or choose “All”.</div>'; return; }
     var html = '';
     list.forEach(function (o) {
@@ -490,7 +539,7 @@
     setSeg();
     var p = pack();
     if (!p) return;
-    renderChips();
+    renderChips(); renderQuals();
     if (state.view === 'jobs') renderJobs(); else renderTax();
     $('foot').innerHTML = '<b>' + esc(p.name) + '</b><br>' + esc(p.source) + '<br>Estimates for learning, not financial advice.';
   }
@@ -503,6 +552,7 @@
   var tmr;
   $('q').addEventListener('input', function () { var v = this.value; clearTimeout(tmr); tmr = setTimeout(function () { state.q = v; state.open = -1; render(); }, 120); });
   $('chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; state.cat = b.dataset.cat; state.open = -1; render(); });
+  $('quals').addEventListener('click', function (e) { var b = e.target.closest('.qb'); if (!b) return; var v = parseInt(b.dataset.lv, 10); state.lv = state.lv === v ? -1 : v; if (state.lv >= 0) { state.sort = 'hi'; $('sort').value = 'hi'; } state.open = -1; render(); });
   $('tab-jobs').addEventListener('click', function () { state.view = 'jobs'; render(); });
   $('tab-tax').addEventListener('click', function () { state.view = 'tax'; render(); window.scrollTo(0, 0); });
   $('list').addEventListener('click', function (e) {
