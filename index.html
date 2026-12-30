@@ -885,6 +885,13 @@
     /* team lines: green $ button hard against the left end, yellow WIKI button hard against the right end (same size as before) */
     tr.subgroup-label[data-teamdeco] > td { padding-left: 6px !important; padding-right: 6px !important; }
     tr.subgroup-label[data-teamdeco] > td > div { justify-content: space-between; }
+    /* people lines: narrower name column and a wide source column, so the green $ sits at the left end and the yellow WIKI at the right end */
+    th:first-child { width: 130px; }
+    th:nth-child(2) { width: 24%; }
+    th:last-child { width: auto; }
+    td[data-pdeco] { display: table-cell; }
+    tr.group-row > td:last-child { padding-right: 12px; }
+    td[data-pdeco] > .pd-wrap { display: flex; align-items: center; gap: 12px; }
   }
   @media (min-width: 900px) and (min-height: 1000px) {
     header, main, footer { zoom: 1.3; }
@@ -6198,12 +6205,27 @@
         + '</div>';
     });
   }
+  function decoratePeopleRows() {
+    if (!window.matchMedia || !window.matchMedia('(min-width: 900px)').matches) return;
+    const tb = document.getElementById('table-body'); if (!tb) return;
+    tb.querySelectorAll('tr.group-row').forEach(function(r) {
+      const td1 = r.children[0], td3 = r.children[2];
+      if (!td1 || !td3 || td1.hasAttribute('data-pdeco')) return;
+      const b = td3.querySelector('button[aria-label="Open the valuation"]');
+      if (!b) return;
+      td1.setAttribute('data-pdeco', '1');
+      const w = document.createElement('div'); w.className = 'pd-wrap';
+      while (td1.firstChild) w.appendChild(td1.firstChild);
+      w.insertBefore(b, w.firstChild);
+      td1.appendChild(w);
+    });
+  }
   (function(){
     function start(){
       const tb = document.getElementById('table-body');
       if (!tb) { setTimeout(start, 300); return; }
-      new MutationObserver(function(){ decorateTeamRows(); }).observe(tb, { childList: true, subtree: true });
-      decorateTeamRows();
+      new MutationObserver(function(){ decorateTeamRows(); decoratePeopleRows(); }).observe(tb, { childList: true, subtree: true });
+      decorateTeamRows(); decoratePeopleRows();
     }
     start();
   })();
