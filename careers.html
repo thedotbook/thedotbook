@@ -120,7 +120,71 @@
     .foot { margin-top: 26px; font-size: 11px; color: var(--faint); line-height: 1.6; text-align: center; }
     .foot b { color: var(--muted); font-weight: normal; }
     @media (max-width: 380px) { .job-body { padding-left: 4px; } }
-  </style>
+  
+    /* Any screen used with a mouse or trackpad (not a touchscreen): show every job section at once, since a mouse cannot swipe the row sideways. */
+    @media (hover: hover) and (pointer: fine) {
+      .chips { flex-wrap: wrap; overflow-x: visible; }
+    }
+
+    /* Laptop and desktop screens only: wider page and larger type. Phones are untouched. */
+    @media (min-width: 900px) {
+      body { padding: 0 32px 64px; }
+      .wrap { max-width: 1040px; }
+      header { padding: 34px 0 20px; }
+      .back { font-size: 14px; }
+      h1 { font-size: 42px; }
+      .tag { font-size: 19px; }
+      select, input[type=search] { font-size: 19px; padding: 14px 16px; }
+      #sort { font-size: 17px; }
+      .seg button { font-size: 15px; padding: 12px 8px; }
+      .chips { gap: 8px; padding: 14px 0 6px; }
+      .chip { font-size: 16px; padding: 8px 16px; }
+      .quals .qh { font-size: 16px; margin-bottom: 10px; }
+      .quals .qb { font-size: 16px; padding: 11px 16px; }
+      .quals .qn { font-size: 14px; }
+      .meta { font-size: 14px; margin: 16px 0 10px; }
+      .job-head { padding: 16px 4px; gap: 18px; }
+      .badges { flex-basis: 92px; gap: 4px; }
+      .b { font-size: 18px; padding: 3px 8px; }
+      .jt .name { font-size: 22px; }
+      .jt .sub { font-size: 15px; }
+      .chev { font-size: 15px; }
+      .job-body { padding: 4px 8px 24px 114px; font-size: 17px; }
+      .job-body h3 { font-size: 13px; }
+      .pay { font-size: 27px; }
+      .pay small { font-size: 15px; }
+      .kv { font-size: 17px; padding: 5px 0; }
+      .note { font-size: 14px; }
+      .more { font-size: 15px; padding: 9px 18px; }
+      .tax { padding: 18px 4px; gap: 18px; }
+      .tax .b { flex-basis: 96px; font-size: 16px; }
+      .tax h4 { font-size: 20px; }
+      .tax p { font-size: 16px; }
+      .empty { font-size: 18px; }
+      .pc h4 { font-size: 21px; } .pc .sub { font-size: 15px; } .pc label { font-size: 14px; }
+      .pc select, .pc input[type=number] { font-size: 18px; padding: 12px 14px; }
+      .pc .big { font-size: 20px; } .pc .tbl { font-size: 16px; } .pc .note { font-size: 15px; }
+      .foot { font-size: 14px; }
+      a.cmp { font-size: 17px !important; padding: 11px 26px !important; }
+      /* all job sections visible at once, no sideways scrolling */
+      .chips { flex-wrap: wrap; overflow-x: visible; }
+      .chip { font-size: 18px; }
+      /* pay before tax at the left end of each line, take-home at the right end */
+      .badges { display: contents; }
+      .job-head .b-gross { order: 0; flex: 0 0 104px; }
+      .job-head .jt { order: 1; }
+      .job-head .b-net { order: 2; flex: 0 0 104px; }
+      .job-head .chev { order: 3; }
+      .b { font-size: 20px; padding: 4px 8px; }
+      .jt .name { font-size: 24px; }
+      .jt .sub { font-size: 16px; }
+      .job-body { font-size: 18px; padding-left: 122px; }
+      .quals .qb { font-size: 17px; }
+      .quals .qh { font-size: 17px; }
+      .meta { font-size: 15px; }
+      .quals .qn { font-size: 15px; }
+    }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -128,7 +192,7 @@
     <a class="back" href="index.html">&larr; The Dollar Book</a>
     <h1>Career Guide</h1>
     <p class="tag">What jobs pay, what you keep, and what your employer must hold back</p>
-    <p style="margin:12px 0 0"><a href="compare.html" style="display:inline-block;border:1px solid var(--gold);color:var(--gold);text-decoration:none;border-radius:999px;padding:8px 18px;font-size:13px;letter-spacing:1px">Compare countries for the same job &rarr;</a></p>
+    <p style="margin:12px 0 0"><a class="cmp" href="compare.html" style="display:inline-block;border:1px solid var(--gold);color:var(--gold);text-decoration:none;border-radius:999px;padding:8px 18px;font-size:13px;letter-spacing:1px">Compare countries for the same job &rarr;</a></p>
   </header>
 
   <div class="bar">
