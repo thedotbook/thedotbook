@@ -560,6 +560,29 @@
   $('sort').addEventListener('change', function () { state.sort = this.value; state.open = -1; render(); });
   var tmr;
   $('q').addEventListener('input', function () { var v = this.value; clearTimeout(tmr); tmr = setTimeout(function () { state.q = v; state.open = -1; render(); }, 120); });
+  // Gentle once-only slide of the category chips, so people see there are more sections off screen. Stops the moment anyone touches the row.
+  (function () {
+    var el = $('chips'), stop = false, reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach(function (ev) { el.addEventListener(ev, function () { stop = true; }, { passive: true }); });
+    function glide(from, to, ms, done) {
+      var t0 = null;
+      function step(t) {
+        if (stop) return;
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / ms), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        el.scrollLeft = from + (to - from) * e;
+        if (k < 1) requestAnimationFrame(step); else if (done) setTimeout(done, 700);
+      }
+      requestAnimationFrame(step);
+    }
+    setTimeout(function () {
+      if (stop || state.view !== 'jobs') return;
+      var max = el.scrollWidth - el.clientWidth;
+      if (max < 20) return;
+      glide(0, max, 7000, function () { if (!stop) glide(max, 0, 2500); });
+    }, 1500);
+  })();
   $('chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; state.cat = b.dataset.cat; state.open = -1; render(); });
   $('quals').addEventListener('click', function (e) { var b = e.target.closest('.qb'); if (!b) return; var v = parseInt(b.dataset.lv, 10); state.lv = state.lv === v ? -1 : v; if (state.lv >= 0) { state.sort = 'hi'; $('sort').value = 'hi'; } state.open = -1; render(); });
   $('tab-jobs').addEventListener('click', function () { state.view = 'jobs'; render(); });
