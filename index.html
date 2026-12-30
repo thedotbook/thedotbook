@@ -882,6 +882,9 @@
   @media (min-width: 900px) {
     header, main, footer { zoom: 1.2; }
     #disclaimer-popup > div { zoom: 1.2; }
+    /* team lines: green $ button hard against the left end, yellow WIKI button hard against the right end (same size as before) */
+    tr.subgroup-label[data-teamdeco] > td { padding-left: 6px !important; padding-right: 6px !important; }
+    tr.subgroup-label[data-teamdeco] > td > div { justify-content: space-between; }
   }
   @media (min-width: 900px) and (min-height: 1000px) {
     header, main, footer { zoom: 1.3; }
