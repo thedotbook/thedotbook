@@ -65,7 +65,10 @@
     .hl { color:#f9e74a; }
     input[type=text] { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-size:15px; width:100%; font-family:inherit; }
     .warn { border:1px solid var(--gold); color:var(--gold); border-radius:8px; padding:8px 12px; font-size:12px; margin:0 0 12px; }
-  </style>
+  
+  /* Laptop and desktop screens only: wider and larger. Phones are untouched. */
+  @media (min-width: 900px) { .wrap { zoom: 1.3; } }
+</style>
 </head>
 <body>
 <div class="wrap">

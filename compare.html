@@ -46,7 +46,10 @@
     .note { font-size:12px; color:var(--muted); margin-top:18px; border-top:1px solid var(--line); padding-top:12px; }
     .note p { margin:0 0 8px; }
     .legend { font-size:12px; color:var(--muted); margin:6px 0 0; }
-  </style>
+  
+  /* Laptop and desktop screens only: wider and larger. Phones are untouched. */
+  @media (min-width: 900px) { .wrap { zoom: 1.3; } }
+</style>
 </head>
 <body>
 <div class="wrap">

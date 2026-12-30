@@ -877,6 +877,17 @@
   footer{padding-bottom:24px!important}
   body>header{background:radial-gradient(70% 90% at 50% 50%,rgba(30,22,70,.75) 0%,rgba(0,0,0,0) 100%)!important;border-bottom:0!important;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 92%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 92%,transparent 100%);padding-top:44px!important;padding-bottom:22px!important}
 </style>
+<style id="widefix">
+  /* Laptop and desktop screens only: everything is drawn about 30% larger. Phones and tablets are untouched. */
+  @media (min-width: 900px) {
+    header, main, footer { zoom: 1.2; }
+    #disclaimer-popup > div { zoom: 1.2; }
+  }
+  @media (min-width: 900px) and (min-height: 1000px) {
+    header, main, footer { zoom: 1.3; }
+    #disclaimer-popup > div { zoom: 1.3; }
+  }
+</style>
 </head>
 <body>
 
