@@ -877,6 +877,11 @@
   footer{padding-bottom:24px!important}
   body>header{background:radial-gradient(70% 90% at 50% 50%,rgba(30,22,70,.75) 0%,rgba(0,0,0,0) 100%)!important;border-bottom:0!important;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 92%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30%,#000 92%,transparent 100%);padding-top:44px!important;padding-bottom:22px!important}
 </style>
+<style id="pagelabel">
+  /* Shows the word Page in front of each white number box, so it reads as a page number */
+  .page-badge { white-space: nowrap; }
+  .page-badge::before { content: "Page "; font-weight: normal; font-size: 0.8em; letter-spacing: 0.3px; }
+</style>
 <style id="widefix">
   /* Laptop and desktop screens only: everything is drawn about 30% larger. Phones and tablets are untouched. */
   @media (min-width: 900px) {
@@ -888,7 +893,7 @@
     /* people lines: narrower name column and a wide source column, so the green $ sits at the left end and the yellow WIKI at the right end */
     /* result pop-up window: bigger on laptops */
     #wealth-popup-overlay > div { zoom: 1.3; max-height: 68vh !important; }
-    th:first-child { width: 130px; }
+    th:first-child { width: 175px; }
     th:nth-child(2) { width: 24%; }
     th:last-child { width: auto; }
     td[data-pdeco] { display: table-cell; }
@@ -1026,7 +1031,7 @@
   <div onclick="adminTap()" style="position:absolute;top:14px;right:14px;width:14px;height:14px;border-radius:50%;background:#1a1a1a;border:1px solid #333333;z-index:100;cursor:pointer"></div>
   <div class="eyebrow">A Book of Perspective</div>
   <h1>The Dollar Book</h1>
-  <div style="margin-top:8px;font-size:13px;color:#aaaaaa">Every $ sign is $1 Million &middot; Every page holds 3,000 $ signs &middot; Page 1 to Page 334 = $1 Trillion</div>
+  <div style="margin-top:8px;font-size:13px;color:#aaaaaa">Each page in this book represents $3 Billion Dollars</div>
   <div id="elon-live-banner" style="margin-top:6px;font-size:13px;color:#aaaaaa;font-style:italic">SpaceX IPO · Nasdaq · 12 Jun 2026 · Ticker: SPCX · World First Trillionaire (June 2026) · Now <span id="elon-live-figure">~$969B</span></div>
 
   <!-- Disclaimer popup -->
@@ -1039,7 +1044,7 @@
 <main>
 
   <!-- Quiz -->
-  <a href="quiz.html" style="display:block;margin:0 0 16px;padding:14px 16px;border:1px solid #a78bfa;border-radius:10px;text-align:center;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#2a1a5e,#0b0b14);box-shadow:0 0 18px rgba(167,139,250,.3);letter-spacing:3px;text-transform:uppercase;font-size:12px">&#10068; Take the Quiz &nbsp;&#8599;<br><span style="letter-spacing:0;text-transform:none;font-size:12px;color:#a8a8a8;font-style:italic">Ten questions from every section of the book</span></a>
+  <a href="quiz.html" style="display:block;margin:0 0 16px;padding:14px 16px;border:1px solid #a78bfa;border-radius:10px;text-align:center;text-decoration:none;color:#ffffff;background:linear-gradient(135deg,#2a1a5e,#0b0b14);box-shadow:0 0 18px rgba(167,139,250,.3);letter-spacing:3px;text-transform:uppercase;font-size:12px">&#10068; Take the Quiz &nbsp;&#8599;<br><span style="letter-spacing:0;text-transform:none;font-size:12px;color:#a8a8a8;font-style:italic">New: the Career Quiz, plus questions from every section of the book</span></a>
 
   <!-- Table -->
   <div class="table-card">
@@ -4643,10 +4648,10 @@
 
   let GROUP_ORDER = [
     'My Own Entries',
-    'Global Perspective',
-    'Nations & Natural Wealth', 'Sovereign Wealth Funds', 'Corporate Wealth', 'Tax Paid (values are tax, not wealth)', 'Cost of Living (price level index, not money)', 'Property & Land', 'Net Zero', 'Countries of the World', 'Science & Innovation', 'National Debt', 'Transport', 'Fashion & Beauty', 'Defence & Military', 'Institutions', 'Royalty & Politics',
     'Career Guide',
     'Career Guide — Healthcare & Medicine', 'Career Guide — Skilled Trades', 'Career Guide — Education', 'Career Guide — Law & Finance', 'Career Guide — Technology', 'Career Guide — Business & Management', 'Career Guide — Design & Construction', 'Career Guide — Creative & Hospitality', 'Career Guide — Transport & Logistics', 'Career Guide — Emergency & Public Services', 'Career Guide — Armed Forces', 'Career Guide — Agriculture & Public Services', 'Career Guide — Realistic Professional Sport', 'Career Guide — Realistic Creative Arts', 'Career Guide — Tax',
+    'Global Perspective',
+    'Nations & Natural Wealth', 'Sovereign Wealth Funds', 'Corporate Wealth', 'Tax Paid (values are tax, not wealth)', 'Cost of Living (price level index, not money)', 'Property & Land', 'Net Zero', 'Countries of the World', 'Science & Innovation', 'National Debt', 'Transport', 'Fashion & Beauty', 'Defence & Military', 'Institutions', 'Royalty & Politics',
     'Individual Wealth',
     'The Twenty Wealthiest People on Earth', 'Global Billionaires', 'Film & TV', 'Authors', 'Historical', 'Music', 'Sport', 'Womens Super League', 'Tech & Business', 'YouTube & Streaming', 'Gaming', 'Artists', 'Scientists', 'Infamous',
     'Politics',

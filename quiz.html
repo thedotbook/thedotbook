@@ -49,6 +49,7 @@
     .center { text-align:center; color:var(--muted); }
     .note { font-size:12px; color:var(--muted); margin-top:26px; border-top:1px solid var(--line); padding-top:12px; }
     .hidden { display:none; }
+    label.hint.hidden { display:none; }
     .srcline { font-size:.82rem; opacity:.7; margin-top:6px; }
     .clue { font-size:13px; color:var(--muted); font-style:italic; margin:-8px 0 16px; min-height:1em; }
     .hlcard { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; text-align:center; }
@@ -65,6 +66,22 @@
     .hl { color:#f9e74a; }
     input[type=text] { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-size:15px; width:100%; font-family:inherit; }
     .warn { border:1px solid var(--gold); color:var(--gold); border-radius:8px; padding:8px 12px; font-size:12px; margin:0 0 12px; }
+
+    /* Quiz hub */
+    .hub { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 18px 20px; margin:0 0 16px; }
+    .hub h2 { font-size:21px; font-weight:normal; margin:0 0 6px; letter-spacing:.5px; }
+    .hub .kick { font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); margin:0 0 6px; }
+    .hub .blurb { font-size:14px; color:var(--muted); margin:0 0 4px; }
+    .hub.career { border-color:#22d3ee; background:linear-gradient(160deg,#06222b 0%,#0b0b12 70%); box-shadow:0 0 24px rgba(34,211,238,.12); }
+    .hub.career .kick { color:#22d3ee; }
+    .hub.career h2 { font-size:25px; }
+    .btnrow { display:grid; gap:10px; margin-top:6px; }
+    .primary.cta { background:#22d3ee; color:#00131a; }
+    .primary.cta:hover { background:#67e8f9; }
+    .primary.alt { background:var(--panel2); color:var(--text); border:1px solid var(--line); }
+    .primary.alt:hover { border-color:var(--gold); background:var(--panel2); color:var(--gold); }
+    .primary small { display:block; font-size:10px; letter-spacing:2px; opacity:.75; margin-top:3px; }
+    .hub .primary:first-of-type { margin-top:12px; }
   
   /* Laptop and desktop screens only: wider and larger. Phones are untouched. */
   @media (min-width: 900px) { .wrap { zoom: 1.3; } }
@@ -75,43 +92,64 @@
   <header>
     <a class="back" href="index.html">&larr; The Dollar Book</a>
     <h1>Quiz</h1>
-    <p class="tag" id="tag">Higher or lower? Build the longest streak you can.</p>
+    <p class="tag" id="tag">Test what you know about careers, money and the world.</p>
     <p class="warn hidden" id="warn">This link was made with a different version of the book, so some questions may differ from other pupils. Ask your teacher for a fresh link.</p>
   </header>
 
   <section id="start">
-    <label class="hint" for="mode">Game</label>
-    <select id="mode" aria-label="Game">
-      <option value="career" selected>Career Quiz: climb the ladder (10 questions)</option>
-      <option value="daily">Today&rsquo;s Quiz (one question a day)</option>
-      <option value="hl">Higher or Lower (streak game)</option>
-      <option value="quiz">Quiz (10 questions)</option>
-    </select>
-    <div id="sectwrap">
-    <label class="hint" for="sect">Choose a section</label>
-    <select id="sect" aria-label="Section"></select>
-    <label class="hint hidden" for="sub1" id="sub1l">Narrow it down (optional)</label>
-    <select id="sub1" class="hidden" aria-label="Sub-section"></select>
-    <label class="hint hidden" for="sub2" id="sub2l">Narrow it down further (optional)</label>
-    <select id="sub2" class="hidden" aria-label="Sub-sub-section"></select>
-    <label class="hint" for="level">Who is included</label>
-    <select id="level" aria-label="Difficulty">
-      <option value="famous">Famous names (easier)</option>
-      <option value="wider">Well known</option>
-      <option value="all">Everything in the book (hardest)</option>
-    </select>
+
+    <div class="hub career">
+      <p class="kick">Featured &middot; UK Career Guide</p>
+      <h2>Career Quiz: climb the ladder</h2>
+      <p class="blurb">Which jobs pay well, what you need to start them, and how far a modest start can take you. Every answer shows the typical pay, the qualification route and what you can earn as you progress.</p>
+      <div class="btnrow">
+        <button class="primary cta" id="goCareer" type="button">Start the Career Quiz <small>10 questions</small></button>
+        <button class="primary alt" id="goCareerDay" type="button">Today&rsquo;s Career Question <small>1 a day</small></button>
+      </div>
     </div>
-    <div id="qtwrap">
-    <label class="hint" for="qtype">Question type</label>
-    <select id="qtype" aria-label="Question type">
-      <option value="mix">Mixed</option>
-      <option value="clue">Who is it? (from clues)</option>
-      <option value="age">How old? (ages &amp; records)</option>
-      <option value="rank">Which is worth the most?</option>
-      <option value="value">How much is it worth?</option>
-    </select>
+
+    <div class="hub">
+      <p class="kick">Every day</p>
+      <h2>Today&rsquo;s Question</h2>
+      <p class="blurb">One new question a day from across the book, the same for everyone.</p>
+      <button class="primary alt" id="goDaily" type="button">Show today&rsquo;s question</button>
     </div>
-    <button class="primary" id="go">Start</button>
+
+    <div class="hub">
+      <p class="kick">More games</p>
+      <h2>Choose a game and a section</h2>
+      <label class="hint" for="mode">Game</label>
+      <select id="mode" aria-label="Game">
+        <option value="hl">Higher or Lower (streak game)</option>
+        <option value="quiz">Quiz (10 questions)</option>
+      </select>
+      <div id="sectwrap">
+      <label class="hint" for="sect">Choose a section</label>
+      <select id="sect" aria-label="Section"></select>
+      <label class="hint hidden" for="sub1" id="sub1l">Narrow it down (optional)</label>
+      <select id="sub1" class="hidden" aria-label="Sub-section"></select>
+      <label class="hint hidden" for="sub2" id="sub2l">Narrow it down further (optional)</label>
+      <select id="sub2" class="hidden" aria-label="Sub-sub-section"></select>
+      <label class="hint" for="level">Who is included</label>
+      <select id="level" aria-label="Difficulty">
+        <option value="famous">Famous names (easier)</option>
+        <option value="wider">Well known</option>
+        <option value="all">Everything in the book (hardest)</option>
+      </select>
+      </div>
+      <div id="qtwrap">
+      <label class="hint" for="qtype">Question type</label>
+      <select id="qtype" aria-label="Question type">
+        <option value="mix">Mixed</option>
+        <option value="clue">Who is it? (from clues)</option>
+        <option value="age">How old? (ages &amp; records)</option>
+        <option value="rank">Which is worth the most?</option>
+        <option value="value">How much is it worth?</option>
+      </select>
+      </div>
+      <button class="primary" id="go">Start</button>
+    </div>
+
     <div class="mk" id="mkwrap">
       <p class="sec" style="margin-top:26px">For teachers</p>
       <p class="note" style="border:0;margin:0 0 8px;padding:0">Make one link that gives every pupil the same questions in the same order, on any device. Uses the section and question type chosen above. Nothing is stored or collected.</p>
@@ -123,6 +161,7 @@
         <button class="primary" id="cp" style="margin-top:8px">Copy link</button>
       </div>
     </div>
+
     <p class="note">Questions are made fresh each time from the book&rsquo;s own figures, so the answers are only as good as the book. Many figures are estimates. Money is shown in US dollars. In the Career Quiz, pay is the typical UK figure from the Career Guide, in pounds, before tax.</p>
   </section>
 
@@ -505,7 +544,7 @@
   }
   function show(){
     var q = state.qs[state.i];
-    $('num').textContent = state.daily ? 'Today\u2019s Quiz' : 'Question ' + (state.i+1) + ' of ' + state.qs.length;
+    $('num').textContent = state.daily ? (state.career ? 'Today\u2019s Career Question' : 'Today\u2019s Quiz') : 'Question ' + (state.i+1) + ' of ' + state.qs.length;
     $('sc').textContent = 'Score ' + state.score;
     $('pg').style.width = (state.i/state.qs.length*100) + '%';
     $('qsec').textContent = q.src || friendly(q.sec);
@@ -590,16 +629,15 @@
   function getBest(k){ try { return parseInt(localStorage.getItem('dbq_best_' + k), 10) || 0; } catch(e){ return 0; } }
   function setBest(k, v){ try { localStorage.setItem('dbq_best_' + k, String(v)); } catch(e){} }
   $('mode').onchange = function(){
-    var m = $('mode').value, hl = m === 'hl', dl = m === 'daily', cr = m === 'career';
-    if (!state.seed) $('tag').textContent = cr ? 'Which jobs pay well, what you need to start them, and how far you can climb.' : dl ? 'One new question every day, the same for everyone.' : hl ? 'Higher or lower? Build the longest streak you can.' : 'Ten questions, drawn from the figures in the book.';
-    $('qtwrap').className = (hl || dl || cr) ? 'hidden' : ''; $('mkwrap').className = (hl || dl || cr) ? 'mk hidden' : 'mk';
-    $('sectwrap').className = (dl || cr) ? 'hidden' : ''; $('go').textContent = dl ? 'Show today\u2019s question' : cr ? 'Start the Career Quiz' : 'Start';
+    var hl = $('mode').value === 'hl';
+    $('qtwrap').className = hl ? 'hidden' : ''; $('mkwrap').className = hl ? 'mk hidden' : 'mk';
   };
+  $('goDaily').onclick = function(){ state.career = false; startDaily(); };
+  $('goCareer').onclick = function(){ startCareer(); };
+  $('goCareerDay').onclick = function(){ startCareerDaily(); };
   $('go').onclick = function(){
     state.level = $('level').value; state.career = false;
-    if ($('mode').value === 'career') { startCareer(); return; }
     if ($('mode').value === 'hl') { startHL(); return; }
-    if ($('mode').value === 'daily') { startDaily(); return; }
     state.seed = 0; start();
   };
 
@@ -919,6 +957,17 @@
       if (q) qs.push(q);
     });
     return qs;
+  }
+  function startCareerDaily(){
+    var d = new Date(), key = d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+    state.i = 0; state.score = 0; state.used = {}; state.seed = 0; state.career = true; state.daily = true;
+    rng = seeded(key * 11 + 5);
+    var qs = makeCareerQuiz();
+    if (!qs.length) { alert('The Career Guide data did not load. Please refresh the page and try again.'); return; }
+    state.qs = [qs[0]];
+    $('start').className = 'hidden'; $('end').className = 'hidden'; $('hl').className = 'hidden'; $('play').className = '';
+    show();
+    $('next').textContent = 'See result';
   }
   function startCareer(){
     state.i = 0; state.score = 0; state.used = {}; state.daily = false; state.seed = 0; state.career = true;
