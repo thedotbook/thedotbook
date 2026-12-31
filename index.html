@@ -879,6 +879,12 @@
 </style>
 <style id="pagelabel">
   /* Shows the word Page in front of each white number box, so it reads as a page number */
+  .goto-btn { background:#22d3ee; color:#00131a; border:0; border-radius:22px; padding:10px 22px; font-family:inherit; font-size:14px; font-weight:bold; cursor:pointer; }
+  .goto-btn:hover { background:#67e8f9; }
+  @keyframes gotoPulse { 0%,100% { box-shadow: inset 0 0 0 3px #22d3ee; background-color: rgba(34,211,238,0.28); } 50% { box-shadow: inset 0 0 0 3px #22d3ee; background-color: rgba(34,211,238,0.10); } }
+  tr.goto-flash > td { animation: gotoPulse 1.2s ease-in-out 5; }
+  #goto-toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); background:#22d3ee; color:#00131a; font-weight:bold; font-size:14px; padding:11px 18px; border-radius:24px; z-index:10000; max-width:90vw; text-align:center; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; }
+  #goto-toast.show { opacity:1; transform:translate(-50%,0); }
   .page-badge { white-space: nowrap; }
   .page-badge::before { content: "Page "; font-weight: normal; font-size: 0.8em; letter-spacing: 0.3px; }
 </style>
@@ -897,7 +903,7 @@
     th:nth-child(2) { width: 24%; }
     th:last-child { width: auto; }
     td[data-pdeco] { display: table-cell; }
-    tr.group-row > td:last-child { padding-right: 12px; }
+    tr.group-row > td:last-child, tr.db-person > td:last-child { padding-right: 12px; }
     td[data-pdeco] > .pd-wrap { display: flex; align-items: center; gap: 12px; }
   }
   @media (min-width: 900px) and (min-height: 1000px) {
@@ -1134,6 +1140,7 @@
     </div>
     <div class="result-note" id="result-note"></div>
     <div id="result-wiki"></div>
+    <div id="result-goto" style="margin-top:10px"></div>
     <br>
     <button class="share-btn" onclick="copyShareText()">Share on X / Copy ✕</button>
     <button class="add-to-list-btn" onclick="addToWatchlist()">★ Add to My List</button>
@@ -6215,7 +6222,7 @@
   function decoratePeopleRows() {
     if (!window.matchMedia || !window.matchMedia('(min-width: 900px)').matches) return;
     const tb = document.getElementById('table-body'); if (!tb) return;
-    tb.querySelectorAll('tr.group-row').forEach(function(r) {
+    tb.querySelectorAll('tr.group-row, tr.db-person').forEach(function(r) {
       const td1 = r.children[0], td3 = r.children[2];
       if (!td1 || !td3 || td1.hasAttribute('data-pdeco')) return;
       const b = td3.querySelector('button[aria-label="Open the valuation"]');
@@ -6970,51 +6977,64 @@
 
     renderTable();
 
-    // Scroll directly to the person's row in The Dollar Book — no popup
-    setTimeout(() => {
-      // First try to find the row in the currently open section
-      let found = false;
-      // Rows of closed groups aren't in the page, so open the group that holds this person first.
-      const holdingGroup = groupHoldingName(name);
-      if (holdingGroup && collapsedGroups.has(holdingGroup)) toggleGroup(holdingGroup);
-      materialiseAll();
-      const rows = document.querySelectorAll('#table-body tr.group-row, #table-body tr.db-person');
-      for (const row of rows) {
-        const nameSpan = row.querySelector('[data-name]');
-        if (nameSpan && nameSpan.dataset.name === name) {
-          // Open the group if collapsed
-          const groupName = row.dataset.group;
-          if (groupName && collapsedGroups.has(groupName)) {
-            toggleGroup(groupName);
-          }
-          // Open the subgroup if collapsed
-          const sid = row.dataset.sid;
-          if (sid !== undefined) {
-            const subLabel = document.querySelector('tr.subgroup-label[data-sid="' + sid + '"]');
-            if (subLabel) {
-              const people = document.querySelectorAll('tr.db-person[data-sid="' + sid + '"]');
-              const hidden = people.length > 0 && people[0].style.display === 'none';
-              if (hidden) toggleSubgroup(sid);
-            }
-          }
-          // Highlight and scroll
-          setTimeout(() => {
-            row.style.transition = 'background 0.3s';
-            row.style.background = 'rgba(255,255,255,0.18)';
-            row.style.outline = '2px solid #ffffff';
-            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            setTimeout(() => {
-              row.style.background = '';
-              row.style.outline = '';
-            }, 4000);
-          }, 300);
-          found = true;
-          break;
-        }
+    // "Go to Page" button: opens the section, finds the row and highlights it (see goToEntry)
+    const gt = document.getElementById('result-goto');
+    if (gt) {
+      if (isCareerEntry) {
+        gt.innerHTML = '<button type="button" class="goto-btn" onclick="location.href=\'careers.html\'">Open the Career Guide &#8599;</button>';
+      } else {
+        gt.innerHTML = '<button type="button" class="goto-btn" onclick="goToEntry(document.getElementById(\'result-card\').dataset.name)">'
+          + (isIndexEntry ? 'Go to this entry in the book' : 'Go to Page ' + page + ' in the book') + ' &#8595;</button>';
       }
-      // If not found in table, scroll to result card as fallback
-      if (!found) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 500);
+    }
+  }
+
+  // ===== Go to an entry: open its section, highlight it and scroll to it =====
+  function goToEntry(name) {
+    const ordered = buildOrderedEntries();
+    let sec = null, found = null;
+    for (const g of GROUP_ORDER) {
+      if (SECTION_DIVIDERS.has(g)) { sec = g; continue; }
+      const items = ordered[g]; if (!items) continue;
+      for (const it of items) { if (it.type === 'person' && it.person.name === name) { found = { group: g, section: sec }; break; } }
+      if (found) break;
+    }
+    if (!found) { showGotoToast(name + ' could not be located in the book list.'); return; }
+    if (found.section === 'Career Guide') { location.href = 'careers.html'; return; }
+    if (found.section && collapsedSections.has(found.section)) { collapsedSections.delete(found.section); renderTable(); }
+    if (collapsedGroups.has(found.group)) toggleGroup(found.group);
+    materialiseAll();
+    let row = null;
+    document.querySelectorAll('#table-body tr.group-row, #table-body tr.db-person').forEach(function (r) {
+      if (row) return;
+      const sp = r.querySelector('[data-name]');
+      if (sp && sp.dataset.name === name && r.dataset.group === found.group) row = r;
+    });
+    if (!row) { showGotoToast(name + ' is in ' + (found.section || '') + ' \u203a ' + found.group); return; }
+    const sid = row.dataset.sid;
+    if (sid !== undefined) {
+      const people = document.querySelectorAll('tr.db-person[data-sid="' + sid + '"]');
+      if (people.length > 0 && people[0].style.display === 'none') toggleSubgroup(sid);
+    }
+    // Nested sports toggles can still hide the row: force the row and its sub-heading into view
+    row.classList.remove('g-hidden'); if (row.style.display === 'none') row.style.display = '';
+    if (sid !== undefined) { const lab = document.querySelector('tr.subgroup-label[data-sid="' + sid + '"]'); if (lab) { lab.classList.remove('g-hidden'); lab.style.display = ''; } }
+    const flash = [];
+    document.querySelectorAll('#table-body tr.sec-div').forEach(function (r) { if (found.section && r.className.indexOf('sec-' + found.section.toLowerCase().replace(/[^a-z]+/g, '')) >= 0) flash.push(r); });
+    document.querySelectorAll('#table-body tr.group-header').forEach(function (r) { if (r.dataset.group === found.group) flash.push(r); });
+    flash.push(row);
+    flash.forEach(function (r) { r.classList.remove('goto-flash'); void r.offsetWidth; r.classList.add('goto-flash'); });
+    setTimeout(function () { flash.forEach(function (r) { r.classList.remove('goto-flash'); }); }, 7000);
+    setTimeout(function () { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
+    const gname = found.group.replace(/^(Career Guide|Horse Racing|Politics|Religion)\s\u2014\s*/, '');
+    showGotoToast(name + ' is in ' + (found.section ? found.section + ' \u203a ' : '') + gname);
+  }
+  function showGotoToast(msg) {
+    let t = document.getElementById('goto-toast');
+    if (!t) { t = document.createElement('div'); t.id = 'goto-toast'; document.body.appendChild(t); }
+    t.textContent = msg; t.className = 'show';
+    clearTimeout(showGotoToast._t);
+    showGotoToast._t = setTimeout(function () { t.className = ''; }, 7000);
   }
 
   // Build a multi-currency breakdown for result card
