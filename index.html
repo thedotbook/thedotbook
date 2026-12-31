@@ -885,6 +885,10 @@
   tr.goto-flash > td { animation: gotoPulse 1.2s ease-in-out 5; }
   #goto-toast { position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); background:#22d3ee; color:#00131a; font-weight:bold; font-size:14px; padding:11px 18px; border-radius:24px; z-index:10000; max-width:90vw; text-align:center; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; }
   #goto-toast.show { opacity:1; transform:translate(-50%,0); }
+  /* England 1966: players who started the final are picked out in gold */
+  tr.final-xi > td { background: rgba(249,231,74,0.13) !important; }
+  tr.final-xi > td:first-child { box-shadow: inset 5px 0 0 #f9e74a; }
+  tr.final-xi .name-cell::after { content: " \2605"; color: #f9e74a; }
   .page-badge { white-space: nowrap; }
   .page-badge::before { content: "Page "; font-weight: normal; font-size: 0.8em; letter-spacing: 0.3px; }
 </style>
@@ -1350,7 +1354,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=300ae120"></script>
+<script src="data.js?v=36503920"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -6219,6 +6223,14 @@
         + '</div>';
     });
   }
+  function decorateFinalRows() {
+    const tb = document.getElementById('table-body'); if (!tb) return;
+    tb.querySelectorAll('tr.group-row:not([data-fin]), tr.db-person:not([data-fin])').forEach(function(r) {
+      r.setAttribute('data-fin', '1');
+      const sp = r.querySelector('[data-note]');
+      if (sp && (sp.getAttribute('data-note') || '').indexOf('PLAYED IN THE FINAL') >= 0) r.classList.add('final-xi');
+    });
+  }
   function decoratePeopleRows() {
     if (!window.matchMedia || !window.matchMedia('(min-width: 900px)').matches) return;
     const tb = document.getElementById('table-body'); if (!tb) return;
@@ -6238,8 +6250,8 @@
     function start(){
       const tb = document.getElementById('table-body');
       if (!tb) { setTimeout(start, 300); return; }
-      new MutationObserver(function(){ decorateTeamRows(); decoratePeopleRows(); }).observe(tb, { childList: true, subtree: true });
-      decorateTeamRows(); decoratePeopleRows();
+      new MutationObserver(function(){ decorateTeamRows(); decoratePeopleRows(); decorateFinalRows(); }).observe(tb, { childList: true, subtree: true });
+      decorateTeamRows(); decoratePeopleRows(); decorateFinalRows();
     }
     start();
   })();
