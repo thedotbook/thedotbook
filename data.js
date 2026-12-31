@@ -8552,7 +8552,7 @@
     'david tennant':       { wealth: 30,     note: 'Film · TV · UK · Doctor Who · Good Omens · Broadchurch · Public net worth estimate, not audited', url: 'https://en.wikipedia.org/wiki/David_Tennant' },
 
     // ── FOOTBALL PLAYERS — Ex-Footballers and Personalities ──
-    '_sub_wealthiest_footballers': { _subgroup: 'Football — Twenty Wealthiest Players' },
+    '_sub_wealthiest_footballers': { _subgroup: 'Football — Twenty Wealthiest Players', teamWiki: 'https://en.wikipedia.org/wiki/List_of_highest-paid_association_football_players', teamNoteText: 'Sport \u00b7 Section total \u00b7 This is NOT a team valuation. It is the combined net worth of the {n} entries listed in this section (twenty wealthiest players), added together. Estimate' },
     'faiq bolkiah':        { wealth: 20000,  note: 'Football · Brunei · Current club: Ratchaburi FC (Thai League) · Royal Family · Wealthiest footballer in the world through royal wealth not football earnings', url: 'https://en.wikipedia.org/wiki/Faiq_Bolkiah' },
     'cristiano ronaldo':   { wealth: 1400, note: 'Football · Portugal · Current club: Al Nassr (contract to 2027) · $1.4B · CR7 · 5x Ballon d Or · 900 career goals · Most followed person on Instagram 650M · Forbes highest-paid athletes 2026: #1, $300M earned May 2025 to May 2026 (earnings, not net worth)', url: 'https://en.wikipedia.org/wiki/Cristiano_Ronaldo' },
     'lionel messi':        { wealth: 1100, note: 'Football · Argentina · Current club: Inter Miami · $1.1B · 8x Ballon d Or · World Cup 2022 · 800 career goals · Greatest of all time · Forbes highest-paid athletes 2026: #3, $140M earned May 2025 to May 2026 (earnings, not net worth)', url: 'https://en.wikipedia.org/wiki/Lionel_Messi' },
@@ -8578,7 +8578,7 @@
     'sergio ramos':        { wealth: 90,     note: 'Football · Spain · Current club: Retired', url: 'https://en.wikipedia.org/wiki/Sergio_Ramos' },
     'ronaldinho':          { wealth: 90,     note: 'Football · Brazil · Current club: Retired · 2x Ballon dOr winner', url: 'https://en.wikipedia.org/wiki/Ronaldinho' },
     'karim benzema':       { wealth: 80,     note: 'Football · France · Current club: Unconfirmed · Left Al-Hilal by mutual consent end Aug 2026 · Retirement possible · Forbes highest-paid athletes 2026: #8, $104M earned May 2025 to May 2026 (earnings, not net worth)', url: 'https://en.wikipedia.org/wiki/Karim_Benzema' },
-    '_sub_football_legends': { _subgroup: 'Football — Ex-Footballers & Personalities' },
+    '_sub_football_legends': { _subgroup: 'Football — Ex-Footballers & Personalities', teamWiki: 'https://en.wikipedia.org/wiki/FIFA_100', teamNoteText: 'Sport \u00b7 Section total \u00b7 This is NOT a team valuation. It is the combined net worth of the {n} entries listed in this section (retired footballers and football personalities), added together. Estimate' },
     'toni kroos':          { wealth: 75,     note: 'Football · Germany · Retired', url: 'https://en.wikipedia.org/wiki/Toni_Kroos' },
     'iker casillas':       { wealth: 90,     note: 'Football · Spain · Retired', url: 'https://en.wikipedia.org/wiki/Iker_Casillas' },
     'xavi hernandez':      { wealth: 80,     note: 'Football · Spain · Retired · Former Barcelona manager', url: 'https://en.wikipedia.org/wiki/Xavi_Hernandez' },
@@ -8661,7 +8661,7 @@
     'paul scholes':        { wealth: 50,     note: 'Football · England · Retired', url: 'https://en.wikipedia.org/wiki/Paul_Scholes' },
 
     // ── FOOTBALL PLAYERS — Current Stars ──────────────
-    '_sub_football_stars': { _subgroup: 'Football — Current Stars' },
+    '_sub_football_stars': { _subgroup: 'Football — Current Stars', teamWiki: 'https://en.wikipedia.org/wiki/Ballon_d%27Or', teamNoteText: 'Sport \u00b7 Section total \u00b7 This is NOT a team valuation. It is the combined net worth of the {n} entries listed in this section (current football stars), added together. Estimate' },
     // NOTE: Cristiano Ronaldo, Lionel Messi, Neymar, Kylian Mbappe, Mohamed Salah,
     // Harry Kane, Erling Haaland and Karim Benzema have moved to the new
     // "Football — Twenty Wealthiest Players" section, ranked by net worth.
@@ -8700,7 +8700,7 @@
     // ── FOOTBALL MANAGERS ──────────────────────────────
 
     // ── WOMEN'S SUPER LEAGUE 2026-27 ─────────────────────
-    '_sub_football_nl':      { _subgroup: 'Football — UEFA Nations League 2026-27' },
+    '_sub_football_nl':      { _subgroup: 'Football — UEFA Nations League 2026-27', teamWiki: 'https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Nations_League', teamNoteText: 'Sport \u00b7 Section total \u00b7 This is NOT a team valuation. It is the combined net worth of the {n} entries listed in this section (UEFA Nations League 2026-27 entries), added together. Estimate' },
     'france nlg': { wealth: 1763, note: 'Football · UEFA Nations League 2026-27 · France national team · League A Group 1 · 1st with 13 points · Through to the quarter-finals (two legs, 25-30 Mar 2027) · Squad value €1.52B (Transfermarkt) · Nations League table order #1 (final league-phase table, 17 Nov 2026; ties broken by my own calculation)', url: 'https://en.wikipedia.org/wiki/France_national_football_team' },
     'belgium nlg': { wealth: 635, note: 'Football · UEFA Nations League 2026-27 · Belgium national team · League A Group 1 · 2nd with 12 points · Through to the quarter-finals (two legs, 25-30 Mar 2027) · Squad value €548M (Transfermarkt) · Nations League table order #2 (final league-phase table, 17 Nov 2026; ties broken by my own calculation)', url: 'https://en.wikipedia.org/wiki/Belgium_national_football_team' },
     'italy nlg': { wealth: 812, note: 'Football · UEFA Nations League 2026-27 · Italy national team · League A Group 1 · 3rd with 10 points · Third in group but safe: stays in League A · Squad value €700M is an estimate · Nations League table order #3 (final league-phase table, 17 Nov 2026; ties broken by my own calculation)', url: 'https://en.wikipedia.org/wiki/Italy_national_football_team' },
@@ -8755,7 +8755,7 @@
     'azerbaijan (national team) nlg': { wealth: 35, note: 'Football · UEFA Nations League 2026-27 · Azerbaijan national team · League D Group 2 · 1st with 8 points · League D group finished · Squad value €30M is an estimate · Nations League table order #52 (final league-phase table, 17 Nov 2026; ties broken by my own calculation)', url: 'https://en.wikipedia.org/wiki/Azerbaijan_national_football_team' },
     'lithuania nlg': { wealth: 29, note: 'Football · UEFA Nations League 2026-27 · Lithuania national team · League D Group 2 · 2nd with 7 points · League D group finished · Squad value €25M is an estimate · Nations League table order #53 (final league-phase table, 17 Nov 2026; ties broken by my own calculation)', url: 'https://en.wikipedia.org/wiki/Lithuania_national_football_team' },
     'liechtenstein nlg': { wealth: 5, note: 'Football · UEFA Nations League 2026-27 · Liechtenstein national team · League D Group 2 · 3rd with 1 point · League D group finished · Squad value €4M is an estimate · Nations League table order #54 (final league-phase table, 17 Nov 2026; ties broken by my own calculation)', url: 'https://en.wikipedia.org/wiki/Liechtenstein_national_football_team' },
-    '_sub_football_ucl':     { _subgroup: 'Football — UEFA Champions League 2026-27' },
+    '_sub_football_ucl':     { _subgroup: 'Football — UEFA Champions League 2026-27', teamWiki: 'https://en.wikipedia.org/wiki/2026%E2%80%9327_UEFA_Champions_League', teamNoteText: 'Sport \u00b7 Section total \u00b7 This is NOT a team valuation. It is the combined net worth of the {n} entries listed in this section (UEFA Champions League 2026-27 entries), added together. Estimate' },
     // ── England (5 teams) ─────────────────────────────────
     'arsenal ucl':   { wealth: 4500,   note: 'Football · UEFA Champions League 2026-27 · England · Arsenal · Premier League Champions 2025-26 · Lost the 2026 Champions League final to PSG on penalties · Annual revenue £700M · Mikel Arteta manager · League phase position #5 with 11 points after 5 matches (25 Nov 2026, matchday 5 part played: the Wednesday games are still to come)', url: 'https://en.wikipedia.org/wiki/Arsenal_F.C.' },
     'manchester city ucl':   { wealth: 6000,   note: 'Football · UEFA Champions League 2026-27 · England · Manchester City · Annual revenue £715M · New manager Enzo Maresca · 9x PL champions under Guardiola · League phase position #6 with 10 points after 5 matches (25 Nov 2026, matchday 5 part played: the Wednesday games are still to come)', url: 'https://en.wikipedia.org/wiki/Manchester_City_F.C.' },
@@ -8802,7 +8802,7 @@
     'slovan bratislava ucl': { wealth: 30, note: 'Football · UEFA Champions League 2026-27 · Slovakia · Slovan Bratislava · Bratislava · Club value is an estimate · League phase position #36 with 0 points after 5 matches (25 Nov 2026, matchday 5 part played: the Wednesday games are still to come)', url: 'https://en.wikipedia.org/wiki/%C5%A0K_Slovan_Bratislava' },
 
     // ── 2026 WORLD CUP MANAGERS — head coach of each of the 48 teams. Coaches and appointment years from a published list of 2026 World Cup head coaches. Values are rough estimates (national-team coaches' pay and wealth are mostly not published).
-    '_sub_wc2026managers': { _subgroup: 'Football — World Cup 2026 Managers' },
+    '_sub_wc2026managers': { _subgroup: 'Football — World Cup 2026 Managers', teamWiki: 'https://en.wikipedia.org/wiki/2026_FIFA_World_Cup', teamNoteText: 'Sport \u00b7 Section total \u00b7 This is NOT a team valuation. It is the combined net worth of the {n} entries listed in this section (World Cup 2026 managers), added together. Estimate' },
     'vladimir petković manager': { wealth: 5, note: 'Football · Algeria · World Cup 2026 · MANAGER · Head coach of Algeria · Bosnia & Herzegovina · In charge since 2024 · Value is a rough estimate', url: 'https://en.wikipedia.org/wiki/Vladimir_Petković' },
     'lionel scaloni manager': { wealth: 10, note: 'Football · Argentina · World Cup 2026 · MANAGER · Head coach of Argentina · Argentina · In charge since 2018 · Defending champions · Beaten 1-0 after extra time by Spain in the final · Value is a rough estimate', url: 'https://en.wikipedia.org/wiki/Lionel_Scaloni' },
     'tony popovic manager': { wealth: 3, note: 'Football · Australia · World Cup 2026 · MANAGER · Head coach of Australia · Australia · In charge since 2024 · Value is a rough estimate', url: 'https://en.wikipedia.org/wiki/Tony_Popovic' },
@@ -8878,7 +8878,7 @@
     'john connelly worldcup': { wealth: 1, note: 'Football · England · 1966 World Cup winner · Winger · Manchester United · Played one match in the tournament · Did not play in the final · Died 2012 · Value is an estimate', url: 'https://en.wikipedia.org/wiki/John_Connelly_(footballer)' },
 
     // ── 2026 WORLD CUP STARS — BY NATION ──────────────
-    '_sub_worldcup2026': { _subgroup: 'Football — World Cup Players 2026' },
+    '_sub_worldcup2026': { _subgroup: 'Football — World Cup Players 2026', teamWiki: 'https://en.wikipedia.org/wiki/2026_FIFA_World_Cup_squads', teamNoteText: 'Sport \u00b7 Section total \u00b7 This is NOT a team valuation. It is the combined net worth of the {n} entries listed in this section (World Cup 2026 players), added together. Estimate' },
     'cristiano ronaldo worldcup': { wealth: 1400, note: 'Football · Portugal · 6th World Cup, a record · Scored 2 goals in group stage · Eliminated by Spain', url: 'https://en.wikipedia.org/wiki/Cristiano_Ronaldo' },
     'lionel messi worldcup':      { wealth: 1100, note: 'Football · Argentina · 6th World Cup, a record · 8 goals, second in the Golden Boot race · Beat Egypt in Round of 16 · Lost the final 1-0 to Spain after extra time', url: 'https://en.wikipedia.org/wiki/Lionel_Messi' },
     'kylian mbappe worldcup':     { wealth: 180,  note: 'Football · France · Captain · 3rd consecutive World Cup · Won the Golden Boot with 10 goals · France all-time top scorer', url: 'https://en.wikipedia.org/wiki/Kylian_Mbappe' },

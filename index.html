@@ -1356,7 +1356,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=e4074d55"></script>
+<script src="data.js?v=ec5f5c4a"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -5053,7 +5053,8 @@
       // rather than letting them interleave (e.g. "Arsenal FC" / "Arsenal Women")
       function footballSortKey(label) {
         if (label.startsWith('Football —')) {
-          if (label.indexOf('England 1966 World Cup Winners') !== -1) return 0.5;
+          if (label.indexOf('England 1966 World Cup Winners') !== -1) return 0.6;
+          if (['Current Stars','Ex-Footballers & Personalities','Twenty Wealthiest Players','UEFA Champions League 2026-27','UEFA Nations League 2026-27','World Cup 2026 Managers','World Cup Players 2026'].some(function(n){ return label.trim() === 'Football \u2014 ' + n; })) return 0.5;
           return (label.toLowerCase().indexOf('women') !== -1 || label.indexOf('London City Lionesses') !== -1) ? 1 : 0;
         }
         if (label.startsWith('Rugby —')) {
@@ -6215,13 +6216,14 @@
         note = 'Sport \u00b7 Squad total \u00b7 No club valuation has been published for this team, so this is the combined net worth of the ' + t.n + ' people listed under it in the book. It is NOT the club\u2019s value. Estimate';
         url = ''; name = name + ' \u2014 squad total';
       }
+      if (t.v.teamNoteText) { note = t.v.teamNoteText.replace('{n}', t.n); name = teamShortName(t.label) + ' \u2014 section total'; }
       const inner = td.innerHTML;
       const btn = 'flex:0 0 auto;width:34px;min-width:34px;max-width:34px;height:34px;padding:0;';
       td.style.paddingLeft = '8px'; td.style.paddingRight = '8px';
       td.innerHTML = '<div style="display:flex;align-items:center;gap:8px">'
         + '<span data-name="' + escHtml(name) + '" data-wealth="' + value + '" data-note="' + escHtml(note) + '" data-url="' + escHtml(url) + '" style="display:none"></span>'
         + '<button onclick="event.stopPropagation();showWealthPopup(this.closest(\'td\'))" title="Open the team valuation" aria-label="Open the team valuation" style="' + btn + 'background:#2ecc71;color:#000000;border:none;font-weight:bold;font-size:15px;border-radius:50%;line-height:34px;text-align:center;cursor:pointer">$</button>'
-        + '<div style="flex:1;min-width:0;text-align:center">' + inner + '</div>'
+        + '<div style="flex:1;min-width:0;text-align:left">' + inner + '</div>'
         + '<a href="' + sourceUrl(t.v.teamWiki) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open the source page" style="flex:0 0 auto;color:#000000;background:#f9e74a;font-weight:bold;font-size:11px;border-radius:14px;min-width:46px;height:28px;line-height:28px;text-align:center;text-decoration:none;padding:0 8px;box-sizing:border-box">' + sourceShortLabel() + '</a>'
         + '</div>';
     });
