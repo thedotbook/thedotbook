@@ -82,6 +82,7 @@
   <section id="start">
     <label class="hint" for="mode">Game</label>
     <select id="mode" aria-label="Game">
+      <option value="career" selected>Career Quiz: climb the ladder (10 questions)</option>
       <option value="daily">Today&rsquo;s Quiz (one question a day)</option>
       <option value="hl">Higher or Lower (streak game)</option>
       <option value="quiz">Quiz (10 questions)</option>
@@ -122,7 +123,7 @@
         <button class="primary" id="cp" style="margin-top:8px">Copy link</button>
       </div>
     </div>
-    <p class="note">Questions are made fresh each time from the book&rsquo;s own figures, so the answers are only as good as the book. Many figures are estimates. Money is shown in US dollars.</p>
+    <p class="note">Questions are made fresh each time from the book&rsquo;s own figures, so the answers are only as good as the book. Many figures are estimates. Money is shown in US dollars. In the Career Quiz, pay is the typical UK figure from the Career Guide, in pounds, before tax.</p>
   </section>
 
   <section id="play" class="hidden" aria-live="polite">
@@ -163,6 +164,7 @@
   </section>
 </div>
 <script src="data.js?v=300ae120"></script>
+<script src="careers_uk.js?v=d952e0c8"></script>
 <script>
 (function(){
   'use strict';
@@ -542,6 +544,12 @@
     fb.innerHTML = '';
     var b = document.createElement('b'); b.className = o.right ? 'ok' : 'no'; b.textContent = o.right ? 'Correct' : 'Not quite';
     fb.appendChild(b);
+    if (q.kind === 'career') {
+      q.explain.forEach(function(t){ var pp = document.createElement('p'); pp.textContent = t; fb.appendChild(pp); });
+      var ps = document.createElement('p'); ps.className = 'srcline'; ps.textContent = 'Source: The Dollar Book \u203a Career Guide (UK, typical pay before tax)'; fb.appendChild(ps);
+      fb.className = 'fb'; $('sc').textContent = 'Score ' + state.score; $('next').className = 'primary'; $('next').focus();
+      return;
+    }
     var p = document.createElement('p');
     p.textContent = q.kind === 'rank' ? 'Figures are shown on each answer. ' + e.name + ': ' + money(e.w) + '.' : q.kind === 'bank' ? 'The answer is ' + e.name + '.' : q.kind === 'clue' ? 'The answer is ' + e.name + ' (' + money(e.w) + ' in the book).' : e.name + ' is ' + money(e.w) + ' in the book.';
     fb.appendChild(p);
@@ -562,6 +570,11 @@
       $('again').textContent = 'More games'; return;
     }
     $('again').textContent = 'Play again';
+    if (state.career) {
+      var cr = state.score / state.qs.length;
+      $('verdict').textContent = (cr >= 0.8 ? 'Excellent. You can see how far a career can climb from a modest start. ' : cr >= 0.5 ? 'Good. ' : 'A useful start. ') + 'Open the Career Guide to see every job, the qualifications and the pay after tax.';
+      return;
+    }
     var r = state.score / state.qs.length;
     $('verdict').textContent = r >= 0.9 ? 'Outstanding. You know your money.' : r >= 0.7 ? 'Very good.' : r >= 0.4 ? 'A fair start. Try another round.' : 'Have a read of the book and try again.';
   }
@@ -577,13 +590,14 @@
   function getBest(k){ try { return parseInt(localStorage.getItem('dbq_best_' + k), 10) || 0; } catch(e){ return 0; } }
   function setBest(k, v){ try { localStorage.setItem('dbq_best_' + k, String(v)); } catch(e){} }
   $('mode').onchange = function(){
-    var m = $('mode').value, hl = m === 'hl', dl = m === 'daily';
-    if (!state.seed) $('tag').textContent = dl ? 'One new question every day, the same for everyone.' : hl ? 'Higher or lower? Build the longest streak you can.' : 'Ten questions, drawn from the figures in the book.';
-    $('qtwrap').className = (hl || dl) ? 'hidden' : ''; $('mkwrap').className = (hl || dl) ? 'mk hidden' : 'mk';
-    $('sectwrap').className = dl ? 'hidden' : ''; $('go').textContent = dl ? 'Show today\u2019s question' : 'Start';
+    var m = $('mode').value, hl = m === 'hl', dl = m === 'daily', cr = m === 'career';
+    if (!state.seed) $('tag').textContent = cr ? 'Which jobs pay well, what you need to start them, and how far you can climb.' : dl ? 'One new question every day, the same for everyone.' : hl ? 'Higher or lower? Build the longest streak you can.' : 'Ten questions, drawn from the figures in the book.';
+    $('qtwrap').className = (hl || dl || cr) ? 'hidden' : ''; $('mkwrap').className = (hl || dl || cr) ? 'mk hidden' : 'mk';
+    $('sectwrap').className = (dl || cr) ? 'hidden' : ''; $('go').textContent = dl ? 'Show today\u2019s question' : cr ? 'Start the Career Quiz' : 'Start';
   };
   $('go').onclick = function(){
-    state.level = $('level').value;
+    state.level = $('level').value; state.career = false;
+    if ($('mode').value === 'career') { startCareer(); return; }
     if ($('mode').value === 'hl') { startHL(); return; }
     if ($('mode').value === 'daily') { startDaily(); return; }
     state.seed = 0; start();
@@ -788,6 +802,132 @@
   $('sect').onchange = function(){ refreshSubs(0); };
   $('sub1').onchange = function(){ refreshSubs(1); };
   refreshSubs(0);
+
+  // ===== Career Quiz: climbing the ladder (uses the UK Career Guide data) =====
+  // CQ_LV holds each job's starting level from the Career Guide (0 none, 1 apprenticeship/vocational, 2 GCSEs, 3 A-levels, 4 degree).
+  // If jobs or levels change in careers.html, refresh this list.
+  var CQ_LV = {"Hospital Doctor":4,"Registered Nurse":4,"Dentist":4,"Paramedic":4,"Veterinary Surgeon":4,"Radiographer":4,"Physiotherapist":4,"Care Worker/Support Worker":0,"Midwife":4,"Pharmacist":4,"Optometrist":4,"Occupational Therapist":4,"Speech & Language Therapist":4,"Dietitian":4,"Strength & Conditioning Coach":4,"Dental Hygienist":4,"Podiatrist/Chiropodist":4,"Dispensing Optician":4,"Clinical Research Associate":4,"Electrician":1,"Plumber/Gas Engineer":1,"Carpenter/Joiner":1,"Hairdresser":1,"Bricklayer":1,"Painter & Decorator":1,"Roofer":1,"Leadworker":1,"Piano Tuner":0,"Butcher":0,"Baker":0,"Cobbler":0,"Bespoke Saddler":0,"Bespoke Tailor":0,"Silversmith":0,"Shipwright":1,"Mobile Crane Operator":1,"Welder":1,"Plasterer":1,"Tiler":1,"Glazier":1,"Scaffolder":1,"Locksmith":1,"Beautician":1,"HVAC Engineer":1,"Car/Vehicle Mechanic":1,"Tyre Fitter":0,"HGV Mechanic/Technician":1,"Boat Builder":1,"Stonemason":1,"Jeweller/Goldsmith":0,"Watchmaker/Horologist":1,"Cabinet Maker":1,"Toolmaker / Tool and Die Maker":2,"Commercial/Saturation Diver":1,"Offshore Oil Rig Worker":1,"Offshore Wind Turbine Technician":1,"Manufacturing/Assembly Line Worker":0,"Pharmaceutical Production Operator":0,"Construction Labourer/Groundworker":0,"Heavy Plant/Machinery Operator":1,"Teaching Assistant":0,"SEN Teaching Assistant":0,"School Counsellor":3,"Youth Worker":1,"Nursery Worker":1,"Primary School Teacher":4,"Secondary School Teacher":4,"School Librarian":3,"School Careers Advisor":3,"Peripatetic/Private Music Teacher":4,"Solicitor":4,"Barrister":4,"Chartered Accountant":4,"Accountant":2,"Investment Banker":4,"Actuary":4,"Mortgage Broker":3,"Tax Advisor":3,"Insurance Underwriter":3,"FX/Forex Trader":4,"Stockbroker":3,"Bullion/Precious Metals Trader":4,"Independent Financial Advisor":4,"Credit Controller":2,"Tax Inspector":4,"Financial Analyst":3,"Pension Consultant":3,"Paralegal":3,"Insurance Broker":3,"Software Developer/Engineer":2,"Data Scientist":4,"Web Developer":2,"Cybersecurity Analyst":2,"IT Support Technician":2,"Network Engineer":2,"Software QA Tester":2,"DevOps/Cloud Engineer":2,"AI/Machine Learning Engineer":4,"UX Researcher":4,"Sports Performance Analyst":4,"Video Game Developer/Programmer":3,"Blockchain Developer":4,"Robotics Engineer":4,"Odds Compiler/Sports Trader":3,"Drone Pilot/UAV Operator":1,"Meteorologist":4,"Volcanologist":4,"Data Analyst":2,"UX/UI Designer":4,"Estate Agent":2,"Project Manager":2,"Recruitment Consultant":3,"Business Analyst":3,"Compliance Officer":3,"Public Relations/Communications Manager":3,"Car Sales Executive":2,"Pharmaceutical Sales Representative":3,"Charity Fundraiser":3,"Architect":4,"Civil Engineer":4,"Quantity Surveyor":4,"Building Surveyor":4,"Land Surveyor":4,"Cartographer":1,"Town/Urban Planner":4,"Landscape Architect":4,"Petroleum Engineer":4,"Petrochemical Engineer":4,"Mining Engineer":4,"Nuclear Facility/Reactor Operator":1,"Nuclear Engineer":4,"Net Zero/Sustainability Consultant":3,"Retrofit Coordinator":3,"Structural Engineer":4,"Fire Safety Engineer":4,"Acoustic Consultant":4,"CAD Technician":2,"Mechanical Engineer":4,"Interior Designer":4,"Electrical Engineer":4,"Journalist":3,"Wedding Planner/Coordinator":2,"Bartender":0,"Waiter/Waitress":0,"Golf Professional":4,"Sound/Recording Engineer":0,"Photographer":0,"TV Outside Broadcast Engineer":4,"Florist":0,"Croupier/Casino Dealer":0,"Makeup Artist":0,"Chef":0,"Graphic Designer":3,"Personal Trainer":1,"Fitness Instructor":1,"Air Traffic Controller":2,"Airport Ground/Ramp Staff":0,"Aircraft Maintenance Engineer":2,"Train Driver":2,"London Underground Station/Customer Service Assistant":2,"Taxi Driver":1,"Freight Forwarder":2,"Merchant Navy Officer":2,"Marine Engineer":2,"Port/Gantry Crane Operator":1,"Delivery Driver/Courier":0,"Air Cabin Crew/Flight Attendant":0,"Bus Driver":1,"Commercial Airline Pilot":4,"HGV/Lorry Driver":1,"Social Worker":4,"Coastguard":2,"Border Force Officer":2,"999 Call Handler":2,"Probation Officer":4,"Environmental Health Officer":4,"Health & Safety Officer":1,"Immigration/Border Enforcement Officer":2,"Trading Standards Officer":4,"Lifeguard":1,"Funeral Director/Undertaker":2,"Embalmer":1,"Crematorium Technician/Operator":0,"Prison Officer":2,"Police Officer":3,"Civil Servant":2,"Council Officer":2,"Firefighter":2,"British Army Soldier":0,"British Army Officer":4,"Royal Navy Rating":0,"Royal Navy Officer":4,"Fleet Air Arm Pilot":4,"RAF Airman/Aircraftman":0,"Royal Marines Commando":0,"Parachute Regiment":0,"Army Dog Handler":0,"RAF Officer":4,"RAF Regiment Gunner":0,"Royal Military Police":0,"Royal Signals":0,"Army Intelligence Officer":4,"Royal Engineers Officer":4,"REME Vehicle Mechanic":0,"Farm Worker":0,"Gamekeeper":2,"Farrier":0,"Commercial Fisherman":1,"Forester":2,"Fish Farm Worker":0,"Poultry Farm Worker":0,"Gardener/Horticulturalist":0,"Sports Groundskeeper/Groundsman":0,"Land Agent/Rural Practice Surveyor":4,"Zoologist":4,"Marine Biologist":4,"Beekeeper/Apiarist":0,"Tree Surgeon/Arborist":0,"Countryside Ranger":3,"Agronomist":4,"Stable Hand/Groom":0,"Veterinary Nurse":2,"Refuse Collector/Council Worker":0,"Football Referee":1,"Sports Coach":2,"Dancer":1,"Stage Manager":3,"Audio Visual Technician":2,"Live Sound Engineer":2,"Roadie":1};
+  var CQ_TAG = ['no qualification','apprenticeship','GCSEs','A-levels','degree'];
+  var CQ_WITH = ['no qualification','an apprenticeship or vocational route','GCSEs','A-levels','a university degree'];
+  var CQ_START = [
+    'You can start with no qualifications at all.',
+    'You can start through an apprenticeship, vocational college or by getting a job (the NVQ route).',
+    'The lowest entry point is GCSEs, followed by training or an apprenticeship.',
+    'You need A-levels (or an equivalent) to start.',
+    'You need a university degree (or higher) to start.'
+  ];
+  var CQ_LABELS = ['No qualification','Apprenticeship or vocational college / employment (NVQ)','GCSEs','A-levels','University degree / Masters'];
+  function gbp(k){ return '\u00a3' + Math.round(k*1000).toLocaleString('en-GB'); }
+  function cqJobs(){
+    var P = window.CareerPacks && window.CareerPacks.UK; if (!P) return [];
+    var out = [];
+    P.jobs.forEach(function(j){ if (CQ_LV[j.t] !== undefined && j.k > 0) out.push({t:j.t, k:j.k, lv:CQ_LV[j.t], d:j.d || []}); });
+    return out;
+  }
+  function cut(t, n){ t = String(t); return t.length > n ? t.slice(0, n-1).replace(/\s+\S*$/, '') + '\u2026' : t; }
+  function cqInfo(j){
+    var out = [j.t + ': typical pay about ' + gbp(j.k) + ' a year before tax. ' + CQ_START[j.lv]];
+    var n = 0, route = '';
+    j.d.forEach(function(x){
+      if (/^Qualifications:/.test(x)) route = x.replace(/^Qualifications:\s*/, '');
+      else if (n < 2 && x.indexOf('\u00a3') >= 0) { out.push(cut(x, 230)); n++; }
+    });
+    if (route) out.push('The route in: ' + cut(route, 360));
+    return out;
+  }
+  function cqOpt(j, right){ return {label:j.t, val:gbp(j.k) + ' \u00b7 ' + CQ_TAG[j.lv], right:!!right, job:j}; }
+  function cqPick(list, usedT){ var l = list.filter(function(j){ return !usedT[j.t]; }); return l.length ? pick(l) : null; }
+  function cqFinish(q, usedT, jobs){ jobs.forEach(function(j){ usedT[j.t] = 1; }); return q; }
+
+  function cqClimb(J, U){
+    var h = cqPick(J.filter(function(j){ return j.lv <= 2 && j.k >= 45; }), U); if (!h) return null;
+    var pool2 = J.filter(function(j){ return j.lv === 4 && j.k >= 25 && j.k <= h.k - 8; });
+    if (pool2.length < 3) return null;
+    var ds = shuffle(pool2.slice()).slice(0, 3);
+    var opts = shuffle([cqOpt(h, true)].concat(ds.map(function(d){ return cqOpt(d, false); })));
+    var ex = cqInfo(h);
+    ex.push('The other three all need a university degree to start, yet pay less: ' + ds.map(function(d){ return d.t + ' (' + gbp(d.k) + ')'; }).join(', ') + '. A degree can lead to high pay, but it is not the only way to earn well.');
+    return cqFinish({kind:'career', src:'Career Guide \u00b7 Climbing the ladder', text:'Which of these jobs pays the most?', clue:'Typical UK pay before tax.', opts:opts, explain:ex}, U, [h].concat(ds));
+  }
+  function cqLevel(J, U){
+    var j = cqPick(J.filter(function(x){ return x.k >= 38; }), U); if (!j) return null;
+    var others = [0,1,2,3,4].filter(function(l){ return l !== j.lv; }).sort(function(a,b){ return Math.abs(a-j.lv) - Math.abs(b-j.lv) || a - b; }).slice(0, 3);
+    var lvls = others.concat([j.lv]).sort(function(a,b){ return a - b; });
+    var opts = lvls.map(function(l){ return {label:CQ_LABELS[l], right:l === j.lv}; });
+    return cqFinish({kind:'career', src:'Career Guide \u00b7 What do you need to start?', text:'What is the lowest level you can start \u201c' + j.t + '\u201d from?', clue:'Think of results day: what must you already have?', opts:opts, explain:cqInfo(j)}, U, [j]);
+  }
+  function cqSalary(J, U){
+    var j = cqPick(J.filter(function(x){ return x.lv <= 2 && x.k >= 35; }), U); if (!j) return null;
+    var vals = {}; vals[j.k] = 1;
+    [0.6, 1.4, 1.8, 0.75, 2.2].forEach(function(f){ var v = Math.round(j.k * f); if (!vals[v] && Object.keys(vals).length < 4) vals[v] = 1; });
+    var arr = Object.keys(vals).map(Number).sort(function(a,b){ return a - b; });
+    var opts = arr.map(function(v){ return {label:gbp(v), right:v === j.k}; });
+    return cqFinish({kind:'career', src:'Career Guide \u00b7 Salaries you can reach', text:'About how much does a \u201c' + j.t + '\u201d typically earn each year, before tax?', clue:'You can start this job without a degree.', opts:opts, explain:cqInfo(j)}, U, [j]);
+  }
+  function cqDegree(J, U){
+    var yes = rng() < 0.4;
+    var j = cqPick(J.filter(function(x){ return x.k >= 40 && (yes ? x.lv === 4 : x.lv <= 2); }), U); if (!j) return null;
+    var opts = [{label:'Yes, you need a degree to start', right:yes}, {label:'No, you can start without a degree', right:!yes}];
+    return cqFinish({kind:'career', src:'Career Guide \u00b7 Degree or not?', text:'Do you need a university degree to start as a \u201c' + j.t + '\u201d?', clue:'', opts:opts, explain:cqInfo(j)}, U, [j]);
+  }
+  function cqLadder(J, U){
+    var L = pick([0,1,2,2,1]);
+    var cand = shuffle(J.filter(function(x){ return x.lv === L && !U[x.t]; }));
+    var chosen = [];
+    cand.forEach(function(x){ if (chosen.length < 4 && chosen.every(function(c){ return Math.abs(c.k - x.k) >= 3; })) chosen.push(x); });
+    if (chosen.length < 4) return null;
+    var best = chosen.slice().sort(function(a,b){ return b.k - a.k; })[0];
+    var opts = shuffle(chosen.map(function(c){ return cqOpt(c, c === best); }));
+    var top = J.filter(function(x){ return x.lv === L; }).sort(function(a,b){ return b.k - a.k; }).slice(0, 4);
+    var ex = cqInfo(best);
+    ex.push('The best paid jobs you can start with ' + CQ_WITH[L] + ' in the Career Guide: ' + top.map(function(t){ return t.t + ' (' + gbp(t.k) + ')'; }).join(', ') + '.');
+    return cqFinish({kind:'career', src:'Career Guide \u00b7 Best paid from your starting point', text:'These jobs can all be started with ' + CQ_WITH[L] + '. Which pays the most?', clue:'Typical UK pay before tax.', opts:opts, explain:ex}, U, chosen);
+  }
+  function cqTop(J, U){
+    if (U.__top) return null; U.__top = 1;
+    var top = J.slice().sort(function(a,b){ return b.k - a.k; }).slice(0, 30);
+    var n = top.filter(function(x){ return x.lv <= 2; }).length;
+    var bands = [[0,4,'0 to 4'],[5,8,'5 to 8'],[9,12,'9 to 12'],[13,30,'13 or more']];
+    var opts = bands.map(function(b){ return {label:b[2], right:n >= b[0] && n <= b[1]}; });
+    var names = top.filter(function(x){ return x.lv <= 2; }).map(function(x){ return x.t + ' (' + gbp(x.k) + ', ' + CQ_TAG[x.lv] + ')'; });
+    var ex = ['Of the 30 best-paid jobs in the Career Guide, ' + n + ' can be started with GCSEs or less: ' + names.join(', ') + '.',
+              'The list is counted from this book, so it can change as jobs and pay figures are updated. Many of the very highest earners (doctors, pilots, bankers) do need a degree.'];
+    return {kind:'career', src:'Career Guide \u00b7 The big picture', text:'Of the 30 best-paid jobs in the Career Guide, how many can you start with GCSEs or less (no A-levels, no degree)?', clue:'', opts:opts, explain:ex};
+  }
+  function cqShare(J, U){
+    if (U.__share) return null; U.__share = 1;
+    var low = J.filter(function(x){ return x.lv <= 2; }).sort(function(a,b){ return b.k - a.k; })[0];
+    var deg = J.filter(function(x){ return x.lv === 4; });
+    var less = deg.filter(function(x){ return x.k < low.k; }).length;
+    var pct = Math.round(less / deg.length * 100);
+    var marks = [[50,'About half'],[75,'About three quarters'],[90,'About nine in ten'],[99,'Virtually all']];
+    var best = marks.slice().sort(function(a,b){ return Math.abs(a[0]-pct) - Math.abs(b[0]-pct); })[0];
+    var opts = marks.map(function(m){ return {label:m[1], right:m === best}; });
+    var ex = cqInfo(low);
+    ex.push(less + ' of the ' + deg.length + ' degree-level jobs in the book pay less than ' + low.t + ' (' + pct + '%). Pay does not simply rise with years of study: choosing a well-paid route that suits you matters as much.');
+    return cqFinish({kind:'career', src:'Career Guide \u00b7 The big picture', text:'The best-paid job in the book that you can start with GCSEs or less is \u201c' + low.t + '\u201d at about ' + gbp(low.k) + '. What share of degree-level jobs pay LESS than that?', clue:'', opts:opts, explain:ex}, U, [low]);
+  }
+  function makeCareerQuiz(){
+    var J = cqJobs(); if (J.length < 100) return [];
+    var kinds = shuffle(['climb','climb','level','level','salary','salary','degree','ladder','top','share']);
+    var fn = {climb:cqClimb, level:cqLevel, salary:cqSalary, degree:cqDegree, ladder:cqLadder, top:cqTop, share:cqShare};
+    var U = {}, qs = [];
+    kinds.forEach(function(k){
+      var q = null, g = 0;
+      while (!q && g++ < 12) q = fn[k](J, U);
+      if (!q) { g = 0; while (!q && g++ < 12) q = (rng() < 0.5 ? cqLevel : cqSalary)(J, U); }
+      if (q) qs.push(q);
+    });
+    return qs;
+  }
+  function startCareer(){
+    state.i = 0; state.score = 0; state.used = {}; state.daily = false; state.seed = 0; state.career = true;
+    rng = Math.random;
+    state.qs = makeCareerQuiz();
+    if (state.qs.length < 5) { alert('The Career Guide data did not load. Please refresh the page and try again.'); return; }
+    $('start').className = 'hidden'; $('end').className = 'hidden'; $('hl').className = 'hidden'; $('play').className = '';
+    show();
+  }
   $('mode').onchange();
   // Shared class link
   var P = new URLSearchParams(location.search);
