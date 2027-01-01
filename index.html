@@ -1182,7 +1182,7 @@
     <div onclick="event.stopPropagation()" style="background:#1a1a1a;border:1.5px solid #ffffff;border-radius:10px;padding:28px 28px 22px;max-width:420px;margin:auto;box-sizing:border-box;width:calc(100% - 40px);text-align:left;position:relative">
       <div style="font-size:13px;font-weight:bold;letter-spacing:2px;color:#ffffff;text-transform:uppercase;margin-bottom:14px">&#9432; Legal information &amp; resources</div>
       <div style="font-size:13px;color:#cccccc;line-height:1.8;margin-bottom:14px">
-        All wealth figures are <strong style="color:#ffffff">estimates based on public information</strong> (Forbes, Sunday Times Rich List, press reports) at the time of publication. They have <strong style="color:#ffffff">not been independently verified</strong> and are provided purely for <strong style="color:#ffffff">entertainment and perspective</strong>.<br><br>
+        All wealth figures are <strong style="color:#ffffff">estimates based on public information</strong> (Sunday Times Rich List, press reports) at the time of publication. They have <strong style="color:#ffffff">not been independently verified</strong> and are provided purely for <strong style="color:#ffffff">entertainment and perspective</strong>.<br><br>
         These figures are <strong style="color:#ffffff">manually updated periodically</strong> and do <strong style="color:#ffffff">not update automatically</strong>. Actual wealth may differ significantly — particularly for those whose wealth is tied to share prices, which can change daily.<br><br>
         <strong style="color:#ffffff">Historical figures</strong> are inflation-adjusted estimates and are not intended to be precise.<br><br>
         The Dollar Book is <strong style="color:#ffffff">free to use</strong> and run informally on a <strong style="color:#ffffff">not-for-profit basis</strong>. Any future support goes toward keeping it accurate and online.<br><br>
@@ -1357,7 +1357,7 @@
 
 <div id="toast">Copied to clipboard!</div>
 
-<script src="data.js?v=e7282052"></script>
+<script src="data.js?v=377f0994"></script>
 <script>
   // ══════════════════════════════════════════════════════════════════
   //  THE DOLLAR BOOK — CELEBRITY / WEALTH DATABASE
@@ -3638,7 +3638,7 @@
     // simply doesn't apply here - showing one would be actively misleading.
     if (isIndexEntry) html += '<div style="font-size:13px;color:#aaa;margin-bottom:16px;line-height:1.5">A price level index, not money.<br>United States = 100, so a higher number means prices are higher.</div>';
     else if (!isCareerEntry) html += '<div style="font-size:13px;color:#aaa;margin-bottom:16px">Page <strong style="color:#fff">' + pg + '</strong> of 334</div>';
-    if (url) html += '<a href="' + sourceUrl(url) + '" target="_blank" rel="noopener" style="display:inline-block;background:#f9e74a;color:#000;font-weight:bold;font-size:13px;border-radius:20px;padding:8px 18px;text-decoration:none;margin-bottom:16px">' + (/worldbank\.org/.test(url) ? 'World Bank (CC BY 4.0)' : /forbes\./.test(url) ? 'Forbes' : /si\.com/.test(url) ? 'Sports Illustrated (The Athletic figures)' : sourceLabel()) + ' &#8599;</a><br>';
+    if (url) html += '<a href="' + sourceUrl(url) + '" target="_blank" rel="noopener" style="display:inline-block;background:#f9e74a;color:#000;font-weight:bold;font-size:13px;border-radius:20px;padding:8px 18px;text-decoration:none;margin-bottom:16px">' + (/worldbank\.org/.test(url) ? 'World Bank (CC BY 4.0)' : /si\.com/.test(url) ? 'Sports Illustrated (The Athletic figures)' : sourceLabel()) + ' &#8599;</a><br>';
     if (!isCareerEntry && !isIndexEntry) { html += '<div style="height:14px"></div>'; try { html += relBlock(name, wealthM, note); } catch (err) {} }
     if (isCareerEntry) {
       // Strip the leading "Career · Category · UK · Job Title ·" - the job
@@ -6218,12 +6218,13 @@
         url = ''; name = name + ' \u2014 squad total';
       }
       if (t.v.teamNoteText) { note = t.v.teamNoteText.replace('{n}', t.n); name = teamShortName(t.label) + ' \u2014 section total'; }
+      const wikiOnly = (typeof t.v.teamValue !== 'number' && !t.n);
       const inner = td.innerHTML;
       const btn = 'flex:0 0 auto;width:34px;min-width:34px;max-width:34px;height:34px;padding:0;';
       td.style.paddingLeft = '8px'; td.style.paddingRight = '8px';
       td.innerHTML = '<div style="display:flex;align-items:center;gap:8px">'
         + '<span data-name="' + escHtml(name) + '" data-wealth="' + value + '" data-note="' + escHtml(note) + '" data-url="' + escHtml(url) + '" style="display:none"></span>'
-        + '<button onclick="event.stopPropagation();showWealthPopup(this.closest(\'td\'))" title="Open the team valuation" aria-label="Open the team valuation" style="' + btn + 'background:#2ecc71;color:#000000;border:none;font-weight:bold;font-size:15px;border-radius:50%;line-height:34px;text-align:center;cursor:pointer">$</button>'
+        + (wikiOnly ? '' : '<button onclick="event.stopPropagation();showWealthPopup(this.closest(\'td\'))" title="Open the team valuation" aria-label="Open the team valuation" style="' + btn + 'background:#2ecc71;color:#000000;border:none;font-weight:bold;font-size:15px;border-radius:50%;line-height:34px;text-align:center;cursor:pointer">$</button>')
         + '<div style="flex:1;min-width:0;text-align:left">' + inner + '</div>'
         + '<a href="' + sourceUrl(t.v.teamWiki) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="Open the source page" style="flex:0 0 auto;color:#000000;background:#f9e74a;font-weight:bold;font-size:11px;border-radius:14px;min-width:46px;height:28px;line-height:28px;text-align:center;text-decoration:none;padding:0 8px;box-sizing:border-box">' + sourceShortLabel() + '</a>'
         + '</div>';
@@ -8611,21 +8612,20 @@
       const spcxPrice = data.spcx || 0;
 
       if (tslaPrice && tslaPrice > 0) {
-        // Forbes methodology (recalibrated 28 Dec 2026):
+        // Live wealth estimate (recalibrated 28 Dec 2026):
         // Tesla: 636M shares × live price
-        // SpaceX: Forbes values at ~$500B (their own private valuation, not live SPCX stock)
+        // SpaceX: held at a fixed private-valuation estimate (not the live SPCX stock price)
         // xAI/X/Neuralink/Boring: ~$50B
-        // Note: Forbes does NOT simply use SPCX stock price — they use their own valuation
-        const teslaShares = 636000000;
+                const teslaShares = 636000000;
         const teslaValue = Math.round((tslaPrice * teslaShares) / 1000000);
-        const spacexForbesValue = 669000; // calibrated to Forbes real-time (27 Dec 2026: $969B total)
+        const spacexValue = 669000; // fixed private-valuation estimate, $M
         const otherAssets = 50000;
-        const totalWealth = teslaValue + spacexForbesValue + otherAssets;
+        const totalWealth = teslaValue + spacexValue + otherAssets;
         const display = formatWealth(totalWealth);
 
         if (CELEB_DB['elon musk top20']) {
           CELEB_DB['elon musk top20'].wealth = totalWealth;
-          CELEB_DB['elon musk top20'].note = 'Top 20 · Tech · USA · Tesla SpaceX xAI · ' + display + ' · TSLA $' + tslaPrice.toFixed(2) + ' live · SpaceX valued at Forbes estimate · Updates every 5 mins · World first trillionaire June 2026 · Born South Africa';
+          CELEB_DB['elon musk top20'].note = 'Top 20 · Tech · USA · Tesla SpaceX xAI · ' + display + ' · TSLA $' + tslaPrice.toFixed(2) + ' live · SpaceX at a fixed private-valuation estimate · Updates every 5 mins · World first trillionaire June 2026 · Born South Africa';
         }
 
         const muskPage = getPage(totalWealth);
